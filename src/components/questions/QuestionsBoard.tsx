@@ -53,26 +53,28 @@ export function QuestionsBoard({ initial }: { initial: Question[] }) {
       ) : (
         <ul className="divide-y divide-rule border border-rule bg-white">
           {questions.map((question) => (
-            <li key={question.id} className="px-4 py-4 sm:px-5">
-              <div className="flex gap-4">
-                <h3 className="min-w-0 flex-1 text-[16px] leading-snug font-semibold text-text sm:text-[17px]">
+            <li key={question.id} className="flex gap-4 px-4 py-4 sm:px-5">
+              <div className="flex w-[84px] shrink-0 flex-col items-end gap-1 pt-0.5 text-[13px] text-muted sm:w-[96px]">
+                <span className="font-semibold text-text">{question.answerCount}</span>
+                <span>{t("answerCountLabel", { count: question.answerCount })}</span>
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-[16px] leading-snug font-semibold text-text sm:text-[17px]">
                   <Link href={`/questions/${question.id}`} className="text-link hover:underline">
                     {question.title}
                   </Link>
                 </h3>
+                <p className="mt-1.5 line-clamp-2 text-[14px] leading-relaxed text-muted">{question.excerpt}</p>
+                <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted">
+                  <span className="text-text">{question.askerName}</span>
+                  <span aria-hidden>·</span>
+                  {question.createdAt ? (
+                    <time dateTime={question.createdAt}>{formatDate(question.createdAt, locale)}</time>
+                  ) : (
+                    <span>—</span>
+                  )}
+                </p>
               </div>
-              <p className="mt-2 line-clamp-2 text-[14px] leading-relaxed text-muted">{question.excerpt}</p>
-              <p className="mt-2 flex flex-wrap gap-x-2 gap-y-1 text-[12px] text-muted">
-                <span>{t("askedBy", { name: question.askerName })}</span>
-                <span aria-hidden>·</span>
-                {question.createdAt ? (
-                  <time dateTime={question.createdAt}>{formatDate(question.createdAt, locale)}</time>
-                ) : (
-                  <span>—</span>
-                )}
-                <span aria-hidden>·</span>
-                <span>{t("answers", { count: question.answerCount })}</span>
-              </p>
             </li>
           ))}
         </ul>

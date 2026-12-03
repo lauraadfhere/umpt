@@ -264,6 +264,9 @@ export function SiteHeader({
             </p>
           </div>
           <div className="flex shrink-0 items-stretch text-[13px]">
+            <Link href="/questions" className="flex items-center px-3 font-medium hover:underline">
+              {t("questions.heroTitle")}
+            </Link>
             <button
               type="button"
               className="grid w-11 place-items-center border-s border-white/10 hover:bg-white/5"

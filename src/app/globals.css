@@ -58,6 +58,13 @@ html {
   }
 }
 
+/* Desktop: render ~10% larger so the layout reads well at 100% browser zoom. */
+@media (min-width: 768px) {
+  html {
+    zoom: 1.1;
+  }
+}
+
 body {
   background: #ffffff;
   color: var(--color-text);

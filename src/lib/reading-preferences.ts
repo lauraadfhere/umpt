@@ -11,9 +11,9 @@ const STORAGE_WIDTH = "umpt-reading-width";
 const STORAGE_TEXT = "umpt-reading-text";
 const STORAGE_THEME = "umpt-reading-theme";
 
-export const TEXT_STEPS = [14, 15, 16, 17, 18] as const;
+export const TEXT_STEPS = [14, 15, 16, 17, 18, 19] as const;
 export const DEFAULT_TEXT_INDEX = 2; // 16px
-export const MOBILE_DEFAULT_TEXT_INDEX = 4; // 18px when no saved preference on small screens
+export const MOBILE_DEFAULT_TEXT_INDEX = 5; // 19px when no saved preference on small screens
 export const DEFAULT_WIDTH: ReadingWidth = "comfortable";
 
 function defaultTextIndex() {

@@ -180,15 +180,26 @@
     "openSettings": "Paramètres cookies"
   },
   "books": {
-    "sectionTitle": "Livres UMPT",
+    "sectionTitle": "Livres MARKET",
     "allTitle": "Tous les livres",
-    "heroTitle": "Livres UMPT",
-    "heroSearch": "Rechercher dans les livres UMPT",
+    "heroTitle": "Livres MARKET",
+    "heroSearch": "Rechercher par titre",
+    "titleFilter": "Titre",
+    "authorFilter": "Auteur",
+    "authorPlaceholder": "Nom de l’auteur",
+    "isbnFilter": "ISBN",
+    "isbnPlaceholder": "Numéro ISBN",
+    "notebooks": "Carnets",
+    "paperBooks": "Livre papier",
+    "otherBooks": "Autres livres",
+    "noCategoryBooks": "Aucun carnet dans cette collection pour le moment.",
+    "noMatches": "Aucun livre ne correspond à ces critères.",
+    "noBooks": "Aucun livre n’est disponible pour le moment.",
     "new": "Nouveau",
     "readMore": "Lire la suite",
     "viewBook": "Voir le livre",
     "buyNow": "Acheter",
-    "metaDescription": "Les livres publiés dans la UMPT WORLD OF TOMORROW, avec auteurs, année et courte description.",
+    "metaDescription": "Parcourez le catalogue de livres MARKET par titre, auteur ou ISBN. Découvrez les carnets, les livres papier et plus encore.",
     "detail": {
       "by": "par",
       "format": "Format",
@@ -205,7 +216,7 @@
       "buyNow": "Acheter",
       "priceNote": "à l'achat",
       "noBuyLink": "Lien d'achat non défini.",
-      "purchaseDisclaimer": "Vous quitterez la bibliothèque UMPT pour acheter sur le site marchand."
+      "purchaseDisclaimer": "Vous quitterez MARKET pour effectuer votre achat sur la boutique."
     }
   },
   "people": {
@@ -513,6 +524,7 @@
       "readingAge": "Âge de lecture",
       "language": "Langue",
       "category": "Catégorie (fil d'Ariane)",
+      "categoryGroupHint": "Indiquez Notebook dans la catégorie ou le format pour classer le livre dans Carnets. Les formats Paperback sont classés dans Livre papier.",
       "publishedAt": "Date de publication",
       "publisher": "Éditeur",
       "productTitle": "Détails page produit",
@@ -749,6 +761,11 @@
     "heroContext": {
       "title": "Contexte du bandeau",
       "hint": "Contrôle la barre grise sous la navigation : motif géométrique ou mosaïque photo, titre facultatif et encart de contexte.",
+      "booksBackgroundTitle": "Arrière-plan du bandeau Livres",
+      "booksBackgroundHint": "Téléversez une photo à afficher derrière le panneau de recherche de la page Livres. Cette image est indépendante de l’arrière-plan partagé.",
+      "previewBooksTitle": "Livres",
+      "booksBackgroundUpload": "Téléverser l’arrière-plan des livres",
+      "booksBackgroundRemove": "Supprimer l’image",
       "previewTitle": "Aperçu",
       "previewDefaultTitle": "UMPT WORLD OF TOMORROW",
       "previewSearchPlaceholder": "Rechercher projets, livres et personnes",
@@ -946,6 +963,7 @@
     "refreshing": "Actualisation…",
     "askedBy": "Posée par {name}",
     "answers": "{count, plural, =0 {Pas encore de réponse} one {# réponse} other {# réponses}}",
+    "answerCountLabel": "{count, plural, one {réponse} other {réponses}}",
     "backToList": "Toutes les questions"
   },
   "blogs": {

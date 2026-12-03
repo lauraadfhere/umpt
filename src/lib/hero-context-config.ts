@@ -19,6 +19,8 @@ export type HeroContextSettings = {
   /** How the image fills the hero when mode is image. */
   backgroundFit: HeroBackgroundFit;
   backgroundImageUrl: string;
+  /** Separate background image for the books-page hero. */
+  booksBackgroundImageUrl: string;
   /** Dark veil on the hero (0–55 pattern, 0–38 image). Lower = brighter background. */
   overlayOpacity: number;
   /** Replaces the page hero title when set (home and other hero pages). */
@@ -52,6 +54,7 @@ export const DEFAULT_HERO_CONTEXT: HeroContextSettings = {
   backgroundMode: "pattern",
   backgroundFit: "cover",
   backgroundImageUrl: "",
+  booksBackgroundImageUrl: "",
   overlayOpacity: 14,
   titleOverride: "",
   contextHtml: "",
@@ -83,12 +86,16 @@ export function normaliseHeroContextSettings(
   const backgroundMode = input.backgroundMode === "image" ? "image" : "pattern";
   const backgroundFit = input.backgroundFit === "tile" ? "tile" : "cover";
   const backgroundImageUrl = typeof input.backgroundImageUrl === "string" ? input.backgroundImageUrl.trim() : "";
+  const booksBackgroundImageUrl = typeof input.booksBackgroundImageUrl === "string" ? input.booksBackgroundImageUrl.trim().slice(0, 2048) : "";
   const titleOverride = typeof input.titleOverride === "string" ? input.titleOverride.trim().slice(0, 120) : "";
   const contextHtml = typeof input.contextHtml === "string" ? input.contextHtml.trim().slice(0, 12_000) : "";
   const showContextPanel = input.showContextPanel === true;
 
   if (!isSafeImageUrl(backgroundImageUrl)) {
     return { error: "Background must be a site path or an http(s) URL." };
+  }
+  if (!isSafeImageUrl(booksBackgroundImageUrl)) {
+    return { error: "Books page background must be a site path or an http(s) URL." };
   }
   if (backgroundMode === "image" && !backgroundImageUrl) {
     return { error: "Upload or paste a background image, or switch to the default pattern." };
@@ -98,6 +105,7 @@ export function normaliseHeroContextSettings(
     backgroundMode,
     backgroundFit,
     backgroundImageUrl,
+    booksBackgroundImageUrl,
     overlayOpacity: clamp(
       input.overlayOpacity,
       MIN_HERO_OVERLAY,

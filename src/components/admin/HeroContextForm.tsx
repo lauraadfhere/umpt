@@ -51,6 +51,7 @@ export function HeroContextForm({ initial }: { initial: HeroContextSettings }) {
   const [settings, setSettings] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadingBooksBackground, setUploadingBooksBackground] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
 
@@ -70,6 +71,18 @@ export function HeroContextForm({ initial }: { initial: HeroContextSettings }) {
       setError(tDash("networkError"));
     } finally {
       setUploading(false);
+    }
+  }
+
+  async function uploadBooksBackground(file: File) {
+    setError("");
+    setUploadingBooksBackground(true);
+    try {
+      update("booksBackgroundImageUrl", await uploadAdminImage(file));
+    } catch {
+      setError(tDash("networkError"));
+    } finally {
+      setUploadingBooksBackground(false);
     }
   }
 
@@ -137,6 +150,60 @@ export function HeroContextForm({ initial }: { initial: HeroContextSettings }) {
       )}
 
       <p className="max-w-2xl text-[14px] leading-[1.55] text-muted">{t("hint")}</p>
+
+      <Panel title={t("booksBackgroundTitle")}>
+        <p className="mb-4 text-[13px] leading-relaxed text-muted">{t("booksBackgroundHint")}</p>
+        <div className="relative mb-4 min-h-[160px] overflow-hidden bg-[#dedbd4]">
+          {settings.booksBackgroundImageUrl ? (
+            <img
+              src={settings.booksBackgroundImageUrl}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          ) : null}
+          <div className="relative m-4 bg-white/95 p-4 text-text sm:m-6 sm:p-6">
+            <p className="text-xl font-semibold">{t("previewBooksTitle")}</p>
+            <div className="mt-3 h-9 border border-rule bg-white" />
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="inline-block cursor-pointer border border-rule bg-panel-head px-3 py-2 text-[13px] font-semibold hover:bg-white">
+            {uploadingBooksBackground ? t("uploading") : t("booksBackgroundUpload")}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              className="sr-only"
+              disabled={uploadingBooksBackground}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (file) void uploadBooksBackground(file);
+              }}
+            />
+          </label>
+          {settings.booksBackgroundImageUrl ? (
+            <button
+              type="button"
+              onClick={() => update("booksBackgroundImageUrl", "")}
+              className="text-[13px] text-link underline underline-offset-2 hover:text-link-hover"
+            >
+              {t("booksBackgroundRemove")}
+            </button>
+          ) : null}
+        </div>
+        <div className="mt-4">
+          <label htmlFor="books-hero-bg-url" className={labelClass}>
+            {t("imageUrl")}
+          </label>
+          <input
+            id="books-hero-bg-url"
+            value={settings.booksBackgroundImageUrl}
+            onChange={(event) => update("booksBackgroundImageUrl", event.target.value)}
+            className={inputClass}
+            maxLength={2048}
+          />
+        </div>
+      </Panel>
 
       <Panel title={t("previewTitle")}>
         <div className="relative overflow-hidden bg-hero text-white">
@@ -439,7 +506,7 @@ export function HeroContextForm({ initial }: { initial: HeroContextSettings }) {
         )}
       </Panel>
 
-      <button type="submit" disabled={busy} className="bg-link px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-link-hover disabled:opacity-60">
+      <button type="submit" disabled={busy || uploading || uploadingBooksBackground} className="bg-link px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-link-hover disabled:opacity-60">
         {busy ? t("saving") : t("save")}
       </button>
     </form>

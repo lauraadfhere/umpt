@@ -1,4 +1,5 @@
 import { getProceedings, latestFirst } from "@/lib/catalog";
+import { SITE_NAME } from "@/lib/seo";
 
 function escapeXml(value: string) {
   return value.replace(/[<>&'"]/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[char] ?? char);
@@ -30,9 +31,9 @@ export async function GET(request: Request) {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>UMPT WORLD OF TOMORROW: recently loaded proceedings</title>
+    <title>${escapeXml(`${SITE_NAME}: recently loaded proceedings`)}</title>
     <link>${escapeXml(`${origin}/en/proceedings`)}</link>
-    <description>The newest proceedings added to UMPT WORLD OF TOMORROW.</description>
+    <description>${escapeXml(`The newest proceedings added to ${SITE_NAME}.`)}</description>
 ${items}
   </channel>
 </rss>

@@ -6,7 +6,7 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { routing } from "@/i18n/routing";
 import { getFaviconSettings } from "@/lib/favicon";
 import { faviconMetadataIcons } from "@/lib/favicon-config";
-import { SITE_NAME, SITE_URL } from "@/lib/seo";
+import { seoBrand, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "../globals.css";
 
 const fira = Fira_Sans({
@@ -46,12 +46,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Pages add their own canonical link, hreflang alternates and share tags through pageMetadata().
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: t("title"), template: `%s · ${t("title")}` },
-    description: t("description"),
+    title: { default: seoBrand(t("title")), template: `%s · ${seoBrand(t("title"))}` },
+    description: seoBrand(t("description")),
     applicationName: SITE_NAME,
     icons: faviconMetadataIcons(iconCacheKey.slice(-48)),
-    openGraph: { type: "website", siteName: SITE_NAME, title: t("title"), description: t("description") },
-    twitter: { card: "summary", title: t("title"), description: t("description") },
+    openGraph: { type: "website", siteName: SITE_NAME, title: seoBrand(t("title")), description: seoBrand(t("description")) },
+    twitter: { card: "summary", title: seoBrand(t("title")), description: seoBrand(t("description")) },
     formatDetection: { telephone: false, email: false, address: false },
   };
 }

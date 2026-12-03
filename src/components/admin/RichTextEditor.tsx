@@ -45,17 +45,64 @@ type Props = {
   uploadImage?: (file: File) => Promise<string>;
 };
 
+type SelectionPosition = { top: number; left: number };
+
 export function RichTextEditor({ id, label, placeholder, value, onChange, size = "default", uploadImage }: Props) {
   const t = useTranslations("dashboard.editor");
   const editor = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<"image" | "file" | null>(null);
   const [notice, setNotice] = useState("");
+  const [selectionPosition, setSelectionPosition] = useState<SelectionPosition | null>(null);
 
   // Seed once so the caret is not reset on every keystroke.
   useEffect(() => {
     if (editor.current && editor.current.innerHTML !== value) editor.current.innerHTML = value;
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    function updateSelectionPosition() {
+      const selection = window.getSelection();
+      const editorNode = editor.current;
+      if (
+        !selection ||
+        selection.isCollapsed ||
+        !selection.anchorNode ||
+        !selection.focusNode ||
+        !editorNode?.contains(selection.anchorNode) ||
+        !editorNode.contains(selection.focusNode) ||
+        !selection.rangeCount
+      ) {
+        setSelectionPosition(null);
+        return;
+      }
+
+      const rect = selection.getRangeAt(0).getBoundingClientRect();
+      if (!rect.width && !rect.height) {
+        setSelectionPosition(null);
+        return;
+      }
+      if (rect.bottom < 0 || rect.top > window.innerHeight) {
+        setSelectionPosition(null);
+        return;
+      }
+
+      const toolbarHalfWidth = Math.min(94, Math.max(0, window.innerWidth / 2 - 8));
+      const center = rect.left + rect.width / 2;
+      const left = Math.min(window.innerWidth - toolbarHalfWidth - 8, Math.max(toolbarHalfWidth + 8, center));
+      const top = rect.top >= 48 ? rect.top - 42 : rect.bottom + 8;
+      setSelectionPosition((current) => (current?.top === top && current.left === left ? current : { top, left }));
+    }
+
+    document.addEventListener("selectionchange", updateSelectionPosition);
+    window.addEventListener("resize", updateSelectionPosition);
+    window.addEventListener("scroll", updateSelectionPosition, true);
+    return () => {
+      document.removeEventListener("selectionchange", updateSelectionPosition);
+      window.removeEventListener("resize", updateSelectionPosition);
+      window.removeEventListener("scroll", updateSelectionPosition, true);
+    };
   }, []);
 
   function sync() {
@@ -105,6 +152,7 @@ export function RichTextEditor({ id, label, placeholder, value, onChange, size =
     ],
     [{ command: "removeFormat", caption: t("clear"), content: icon("M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3") }],
   ];
+  const selectionTools = [...groups[0], ...groups[2]];
 
   function run(item: ToolItem) {
     setNotice("");
@@ -182,6 +230,7 @@ export function RichTextEditor({ id, label, placeholder, value, onChange, size =
       : "rich-editor min-h-44 w-full px-3 py-3 text-[15px] leading-7 text-text outline-none empty:before:text-muted empty:before:content-[attr(data-placeholder)]";
 
   return (
+    <>
     <div>
       {label ? (
         <label className="mb-1 block text-[13px] font-semibold text-text" htmlFor={id}>
@@ -235,5 +284,28 @@ export function RichTextEditor({ id, label, placeholder, value, onChange, size =
         />
       </div>
     </div>
+    {selectionPosition ? (
+      <div
+        role="toolbar"
+        aria-label={t("toolbar")}
+        className="fixed z-50 flex -translate-x-1/2 items-center gap-0.5 border border-rule bg-white p-1 text-text shadow-[0_3px_12px_rgba(0,0,0,0.18)]"
+        style={{ top: selectionPosition.top, left: selectionPosition.left }}
+      >
+        {selectionTools.map((item) => (
+          <button
+            key={`selection-${item.command}-${item.caption}`}
+            type="button"
+            title={item.caption}
+            aria-label={item.caption}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => run(item)}
+            className="flex h-8 min-w-8 items-center justify-center px-1.5 text-muted transition hover:bg-panel hover:text-text"
+          >
+            {item.content}
+          </button>
+        ))}
+      </div>
+    ) : null}
+    </>
   );
 }

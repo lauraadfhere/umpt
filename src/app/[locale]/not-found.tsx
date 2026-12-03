@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { metaDescription, NOINDEX_ROBOTS, SITE_NAME } from "@/lib/seo";
+import { metaDescription, NOINDEX_ROBOTS, seoBrand, SITE_NAME } from "@/lib/seo";
 import { PageShell } from "@/components/layout/PageShell";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { IconArrowRight } from "@/components/ui/Icons";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("notFound");
-  const description = metaDescription(t("metaDescription"));
+  const title = seoBrand(t("title"));
+  const description = metaDescription(seoBrand(t("metaDescription")));
   return {
-    title: t("title"),
+    title,
     description,
     robots: NOINDEX_ROBOTS,
-    openGraph: { siteName: SITE_NAME, title: t("title"), description, type: "website" },
-    twitter: { card: "summary", title: t("title"), description },
+    openGraph: { siteName: SITE_NAME, title, description, type: "website" },
+    twitter: { card: "summary", title, description },
   };
 }
 

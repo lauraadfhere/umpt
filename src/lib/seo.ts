@@ -13,7 +13,11 @@ export const SITE_URL = (
 /** Origin used in robots.txt and sitemap.xml — never localhost. */
 export const PUBLIC_SITE_URL = SITE_URL.includes("localhost") ? PRODUCTION_SITE_URL : SITE_URL;
 export const SITE_HOST = PUBLIC_SITE_URL.replace(/^https?:\/\//, "").replace(/\/+$/, "");
-export const SITE_NAME = "UMPT WORLD OF TOMORROW";
+export const SITE_NAME = "Buriet World of Tomorrow";
+
+export function seoBrand(value: string) {
+  return value.replace(/\bUMPT\s+WORLD\s+OF\s+TOMORROW\b/gi, "Buriet World of Tomorrow").replace(/\bUMPT\b/gi, "Buriet");
+}
 
 export const INDEXABLE_ROBOTS: Metadata["robots"] = {
   index: true,
@@ -72,13 +76,14 @@ type PageSeo = {
 /** Canonical link, hreflang alternates, Open Graph and Twitter tags for a public page. */
 export function pageMetadata({ locale, path, title, description, locales, canonicalLocale, image, index = true, article }: PageSeo): Metadata {
   const url = localeUrl(locale, path);
-  const summary = metaDescription(description);
-  const shareTitle = title ?? SITE_NAME;
+  const summary = metaDescription(seoBrand(description));
+  const pageTitle = title ? seoBrand(title) : undefined;
+  const shareTitle = pageTitle ?? SITE_NAME;
   const images = image ? [{ url: image }] : undefined;
   const available = routing.locales.filter((item) => !locales || locales.includes(item));
 
   return {
-    ...(title ? { title } : {}),
+    ...(pageTitle ? { title: pageTitle } : {}),
     description: summary,
     alternates: {
       canonical: localeUrl(canonicalLocale ?? locale, path),
@@ -111,7 +116,7 @@ export function websiteJsonLd(locale: string, description: string) {
     "@type": "WebSite",
     name: SITE_NAME,
     url: localeUrl(locale),
-    description,
+    description: metaDescription(seoBrand(description)),
     inLanguage: locale,
     publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
   };
@@ -121,9 +126,9 @@ export function contactPageJsonLd(locale: string, url: string, title: string, de
   return {
     "@context": "https://schema.org",
     "@type": "ContactPage",
-    name: title,
+    name: seoBrand(title),
     url,
-    description: metaDescription(description),
+    description: metaDescription(seoBrand(description)),
     inLanguage: locale,
     isPartOf: { "@type": "WebSite", name: SITE_NAME, url: localeUrl(locale) },
     publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },

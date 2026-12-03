@@ -3,30 +3,43 @@ import type { Book } from "@/lib/catalog";
 import { BookCard } from "@/components/books/BookCard";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 
-function Watermark() {
+export function BooksSection({ books, title, hasFilters = false }: { books: Book[]; title?: string; hasFilters?: boolean }) {
+  const t = useTranslations("books");
+  const notebooks = books.filter((book) => /\bnotebooks?\b/i.test(`${book.category} ${book.format}`));
+  const paperBooks = books.filter((book) => /\b(?:paper\s?back|paper\s?books?)\b/i.test(`${book.category} ${book.format}`));
+  const otherBooks = books.filter((book) => !notebooks.includes(book) && !paperBooks.includes(book));
+
   return (
-    <svg className="pointer-events-none absolute -end-10 top-0 h-full w-[420px] text-[#f4f4f4]" viewBox="0 0 400 400" aria-hidden>
-      <g fill="currentColor">
-        <path d="M200 0 L240 160 L400 120 L260 220 L360 400 L200 270 L60 400 L150 220 L0 140 L170 160 Z" />
-      </g>
-    </svg>
+    <section>
+      <div className="mx-auto max-w-[1440px] px-4 pt-5 pb-10 sm:px-6 md:pt-6 md:pb-12">
+        <SectionTitle className="mb-5">{title ?? t("sectionTitle")}</SectionTitle>
+        {books.length === 0 ? (
+          <p className="border-y border-rule py-6 text-[14px] text-muted">{hasFilters ? t("noMatches") : t("noBooks")}</p>
+        ) : (
+          <div className="space-y-10">
+            <BookGroup title={t("notebooks")} books={notebooks} emptyLabel={t("noCategoryBooks")} />
+            <BookGroup title={t("paperBooks")} books={paperBooks} />
+            <BookGroup title={t("otherBooks")} books={otherBooks} />
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
-export function BooksSection({ books, title }: { books: Book[]; title?: string }) {
-  const t = useTranslations("books");
-
+function BookGroup({ title, books, emptyLabel }: { title: string; books: Book[]; emptyLabel?: string }) {
   return (
-    <section className="relative overflow-hidden">
-      <Watermark />
-      <div className="relative mx-auto max-w-[1200px] px-6 py-10">
-        <SectionTitle className="mb-8">{title ?? t("sectionTitle")}</SectionTitle>
-        <div className="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+    <section>
+      <SectionTitle as="h3" size="md" className="mb-4">{title}</SectionTitle>
+      {books.length > 0 ? (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5 lg:gap-6 xl:grid-cols-6">
           {books.map((book) => (
             <BookCard key={book.id} book={book} />
           ))}
         </div>
-      </div>
+      ) : emptyLabel ? (
+        <p className="border-y border-rule py-4 text-[14px] text-muted">{emptyLabel}</p>
+      ) : null}
     </section>
   );
 }

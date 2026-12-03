@@ -158,10 +158,6 @@ export default async function PostPage({ params }: Props) {
           <article className="min-w-0 w-full">
             <PostReadingShell>
             <PostTableOfContents sections={sections} />
-            <div className="mb-6 overflow-hidden border border-rule bg-panel md:hidden">
-              <ReadingSidebarAskQuestion latest={latestQuestions} />
-              <ReadingSidebarNewsletter />
-            </div>
             <PostAdjacentNav previous={previous} next={next} />
             <header className="mb-6 border-b border-rule pb-4">
               {post.category && <p className="text-[12px] font-semibold tracking-wide text-accent uppercase">{post.category}</p>}
@@ -215,6 +211,10 @@ export default async function PostPage({ params }: Props) {
             </div>
 
             <PostComments slug={post.slug} postId={post.id} editorial={{ name: profile.displayName, avatarUrl: profile.avatarUrl || undefined }} />
+            <div className="mt-10 overflow-hidden border border-rule bg-panel md:hidden">
+              <ReadingSidebarAskQuestion latest={latestQuestions} />
+              <ReadingSidebarNewsletter />
+            </div>
             </PostReadingShell>
           </article>
         </div>

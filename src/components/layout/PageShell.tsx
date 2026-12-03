@@ -58,7 +58,7 @@ export async function PageShell({
       />
       {subNavSlot ?? (subNav ? <SubNav items={subNav} variant={subNavVariant} sticky /> : null)}
       {hero && <HeroBanner {...hero} context={heroContext} />}
-      <Breadcrumbs items={breadcrumbs} />
+      {breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} />}
       <main className={`flex-1 ${flush ? "" : "pb-12"}`}>{children}</main>
       <SiteFooter logo={logo} />
       <FeedbackTab />

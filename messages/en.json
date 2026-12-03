@@ -180,15 +180,26 @@
     "openSettings": "Cookie settings"
   },
   "books": {
-    "sectionTitle": "UMPT Books",
+    "sectionTitle": "MARKET Books",
     "allTitle": "All Books",
-    "heroTitle": "UMPT Books",
-    "heroSearch": "Search within UMPT Books",
+    "heroTitle": "MARKET Books",
+    "heroSearch": "Search by title",
+    "titleFilter": "Title",
+    "authorFilter": "Author",
+    "authorPlaceholder": "Author name",
+    "isbnFilter": "ISBN",
+    "isbnPlaceholder": "ISBN number",
+    "notebooks": "Notebooks",
+    "paperBooks": "PaperBook",
+    "otherBooks": "Other Books",
+    "noCategoryBooks": "No notebooks in this collection yet.",
+    "noMatches": "No books match these search filters.",
+    "noBooks": "No books are available right now.",
     "new": "New",
     "readMore": "Read More",
     "viewBook": "View book",
     "buyNow": "Buy book",
-    "metaDescription": "Books published in the UMPT WORLD OF TOMORROW, with authors, year and a short description.",
+    "metaDescription": "Browse the MARKET book catalog by title, author or ISBN. Explore notebooks, paperback books and more.",
     "detail": {
       "by": "by",
       "format": "Format",
@@ -205,7 +216,7 @@
       "buyNow": "Buy now",
       "priceNote": "to buy",
       "noBuyLink": "Purchase link is not set yet.",
-      "purchaseDisclaimer": "You will leave UMPT WORLD OF TOMORROW to complete your purchase on the store website."
+      "purchaseDisclaimer": "You will leave MARKET to complete your purchase on the store website."
     },
     "reviews": {
       "writeReview": "Reviews",
@@ -537,6 +548,7 @@
       "readingAge": "Reading age",
       "language": "Language",
       "category": "Category (breadcrumb)",
+      "categoryGroupHint": "Set category or format to Notebook to group it under Notebooks. Paperback formats are grouped under PaperBook.",
       "publishedAt": "Publication date",
       "publisher": "Publisher",
       "productTitle": "Product page details",
@@ -778,6 +790,11 @@
     "heroContext": {
       "title": "Hero context",
       "hint": "Controls the gray hero bar under the main menu (title + search). Choose the default pattern or upload your own background image for every public page with a hero.",
+      "booksBackgroundTitle": "Books page hero background",
+      "booksBackgroundHint": "Upload a photo to display behind the books-page search panel. This image is independent of the shared hero background.",
+      "previewBooksTitle": "Books",
+      "booksBackgroundUpload": "Upload books background",
+      "booksBackgroundRemove": "Remove image",
       "previewTitle": "Preview",
       "previewDefaultTitle": "UMPT WORLD OF TOMORROW",
       "previewSearchPlaceholder": "Search proceedings, books and people",
@@ -975,6 +992,7 @@
     "refreshing": "Refreshing…",
     "askedBy": "Asked by {name}",
     "answers": "{count, plural, =0 {No answers yet} one {# answer} other {# answers}}",
+    "answerCountLabel": "{count, plural, one {answer} other {answers}}",
     "backToList": "All questions"
   },
   "blogs": {

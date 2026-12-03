@@ -13,16 +13,37 @@ function hash(text: string) {
   return value;
 }
 
-export function BookCover({ title, cover, isNew, newLabel, className = "" }: { title: string; cover?: string; isNew?: boolean; newLabel: string; className?: string }) {
+export function BookCover({
+  title,
+  cover,
+  isNew,
+  newLabel,
+  className = "",
+  fit = "cover",
+  borderless = false,
+}: {
+  title: string;
+  cover?: string;
+  isNew?: boolean;
+  newLabel: string;
+  className?: string;
+  fit?: "cover" | "contain";
+  borderless?: boolean;
+}) {
   const [from, to] = palettes[hash(title) % palettes.length];
 
   return (
     <div className={`relative shrink-0 ${className}`}>
       {cover ? (
-        <img src={cover} alt="" className="h-full w-full object-cover shadow-[0_1px_3px_rgba(0,0,0,0.25)]" loading="lazy" />
+        <img
+          src={cover}
+          alt=""
+          className={`h-full w-full ${borderless ? "" : "border border-rule"} bg-panel ${fit === "contain" ? "object-contain" : "object-cover"}`}
+          loading="lazy"
+        />
       ) : (
         <div
-          className="flex h-full w-full flex-col justify-between p-2 text-white shadow-[0_1px_3px_rgba(0,0,0,0.25)]"
+          className="flex h-full w-full flex-col justify-between p-2 text-white"
           style={{ background: `linear-gradient(160deg, ${from}, ${to})` }}
           aria-hidden
         >

@@ -230,6 +230,7 @@ export function BookForm({ mode, initial }: { mode: "create" | "edit"; initial?:
               {t("category")}
             </label>
             <input id="book-category" value={details.category} onChange={(event) => setDetail("category", event.target.value)} placeholder="Health, Fitness & Dieting" className={inputClass} />
+            <p className="mt-1 text-[12px] text-muted">{t("categoryGroupHint")}</p>
           </div>
           <div>
             <label htmlFor="book-published" className={labelClass}>
