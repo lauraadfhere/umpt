@@ -12,16 +12,16 @@ function emailSubject(value: string) {
 }
 
 function paragraph(text: string) {
-  return `<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#26343d">${escapeEmailHtml(text)}</p>`;
+  return `<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#202020">${escapeEmailHtml(text)}</p>`;
 }
 
 function quotedMessage(text: string) {
-  return `<blockquote style="margin:20px 0;padding:14px 16px;background:#f2f4f6;border:1px solid #dce2e6;font-size:15px;line-height:1.7;color:#26343d;white-space:pre-wrap">${escapeEmailHtml(text)}</blockquote>`;
+  return `<blockquote style="margin:20px 0;padding:14px 16px;background:#f5f5f5;border:1px solid #d8d8d8;font-size:15px;line-height:1.7;color:#202020;white-space:pre-wrap">${escapeEmailHtml(text)}</blockquote>`;
 }
 
 function action(label: string, url: string) {
   return `<p style="margin:26px 0">
-    <a href="${escapeEmailHtml(url)}" style="display:inline-block;padding:12px 18px;background:#1a5276;color:#fff;text-decoration:none;font-size:14px;font-weight:700">${escapeEmailHtml(label)}</a>
+    <a href="${escapeEmailHtml(url)}" style="display:inline-block;padding:12px 18px;background:#050505;color:#fff;text-decoration:none;font-size:14px;font-weight:700">${escapeEmailHtml(label)}</a>
   </p>`;
 }
 
@@ -88,14 +88,14 @@ function interpolate(template: string, values: Record<string, string>) {
   return template.replace(/\{(\w+)\}/g, (_match, key: string) => values[key] ?? "");
 }
 
-export function commentReplyEmail(locale: string | null | undefined, name: string, reply: string, discussionUrl: string) {
+export async function commentReplyEmail(locale: string | null | undefined, name: string, reply: string, discussionUrl: string) {
   const copy = COPY[emailLocale(locale)];
   const safeName = name.trim() || "Reader";
   const intro = interpolate(copy.commentIntro, { name: safeName });
   return {
     subject: copy.commentSubject,
     text: `${intro}\n\n${reply}\n\n${copy.viewDiscussion}: ${discussionUrl}`,
-    html: brandedEmail(
+    html: await brandedEmail(
       emailLocale(locale),
       copy.commentHeading,
       `${paragraph(intro)}${quotedMessage(reply)}${action(copy.viewDiscussion, discussionUrl)}`,
@@ -103,17 +103,17 @@ export function commentReplyEmail(locale: string | null | undefined, name: strin
   };
 }
 
-export function contactAcknowledgementEmail(locale: string | null | undefined, name: string) {
+export async function contactAcknowledgementEmail(locale: string | null | undefined, name: string) {
   const copy = COPY[emailLocale(locale)];
   const intro = interpolate(copy.contactReceived, { name: name.trim() || "Reader" });
   return {
     subject: copy.contactReceivedSubject,
     text: `${intro}\n\n${copy.ignore}`,
-    html: brandedEmail(emailLocale(locale), copy.contactReceivedHeading, `${paragraph(intro)}${paragraph(copy.ignore)}`),
+    html: await brandedEmail(emailLocale(locale), copy.contactReceivedHeading, `${paragraph(intro)}${paragraph(copy.ignore)}`),
   };
 }
 
-export function contactReplyEmail(locale: string | null | undefined, name: string, subject: string, reply: string) {
+export async function contactReplyEmail(locale: string | null | undefined, name: string, subject: string, reply: string) {
   const copy = COPY[emailLocale(locale)];
   const safeName = name.trim() || "Reader";
   const safeSubject = emailSubject(subject) || copy.contactReplyHeading;
@@ -121,10 +121,10 @@ export function contactReplyEmail(locale: string | null | undefined, name: strin
   return {
     subject: interpolate(copy.contactReplySubject, { subject: safeSubject }),
     text: `${intro}\n\n${copy.replyBelow}:\n${reply}\n\n${copy.ignore}`,
-    html: brandedEmail(
+    html: await brandedEmail(
       emailLocale(locale),
       copy.contactReplyHeading,
-      `${paragraph(intro)}<h2 style="margin:22px 0 10px;font-size:16px;color:#18384b">${copy.replyBelow}</h2>${quotedMessage(reply)}${paragraph(copy.ignore)}`,
+      `${paragraph(intro)}<h2 style="margin:22px 0 10px;font-size:16px;color:#050505">${copy.replyBelow}</h2>${quotedMessage(reply)}${paragraph(copy.ignore)}`,
     ),
   };
 }

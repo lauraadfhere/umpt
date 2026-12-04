@@ -102,7 +102,7 @@ export async function requestReaderEmailVerification(emailInput: string, localeI
   });
 
   const verifyUrl = localeUrl(locale, `/reader/verify?token=${encodeURIComponent(token)}`);
-  const message = readerVerificationEmail(locale, emailDisplayName(email), verifyUrl);
+  const message = await readerVerificationEmail(locale, emailDisplayName(email), verifyUrl);
   await sendTransactionalEmail({ to: email, ...message });
 }
 

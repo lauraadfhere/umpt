@@ -39,7 +39,7 @@ const COPY = {
   },
 } as const;
 
-export function readerVerificationEmail(locale: string, displayName: string, verifyUrl: string) {
+export async function readerVerificationEmail(locale: string, displayName: string, verifyUrl: string) {
   const copy = COPY[locale as keyof typeof COPY] ?? COPY.en;
   const name = displayName.trim() || "Reader";
   const safeName = escapeEmailHtml(name);
@@ -48,13 +48,13 @@ export function readerVerificationEmail(locale: string, displayName: string, ver
   return {
     subject: copy.subject,
     text: `${copy.greeting} ${name},\n\n${copy.intro}\n\n${verifyUrl}\n\n${copy.expiry} ${copy.ignore}`,
-    html: brandedEmail(
+    html: await brandedEmail(
       locale,
       copy.heading,
       `<p style="font-size:15px;line-height:1.7">${copy.greeting} ${safeName},</p>
        <p style="font-size:15px;line-height:1.7">${copy.intro}</p>
        <p style="margin:28px 0">
-         <a href="${safeUrl}" style="display:inline-block;padding:13px 20px;background:#1a5276;color:#fff;text-decoration:none;font-size:15px;font-weight:700">${copy.action}</a>
+         <a href="${safeUrl}" style="display:inline-block;padding:13px 20px;background:#050505;color:#fff;text-decoration:none;font-size:15px;font-weight:700">${copy.action}</a>
        </p>
        <p style="font-size:13px;line-height:1.7;color:#52616b">${copy.expiry}</p>
        <p style="font-size:13px;line-height:1.7;color:#52616b">${copy.ignore}</p>`,

@@ -36,7 +36,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           `/${encodeURIComponent(locale)}/posts/${encodeURIComponent(reply.slug)}`,
           getPublicSiteUrl(),
         ).toString();
-        const email = commentReplyEmail(reply.locale, reply.recipientName, text, discussionUrl);
+        const email = await commentReplyEmail(reply.locale, reply.recipientName, text, discussionUrl);
         await sendTransactionalEmail({ to: reply.recipientEmail, ...email });
         notificationSent = true;
       } catch (error) {

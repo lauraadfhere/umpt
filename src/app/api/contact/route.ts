@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     let emailConfirmationSent = false;
     if (process.env.OQUMAIL_API_KEY?.trim()) {
       try {
-        const email = contactAcknowledgementEmail(parsed.input.locale, parsed.input.name);
+        const email = await contactAcknowledgementEmail(parsed.input.locale, parsed.input.name);
         await sendTransactionalEmail({ to: parsed.input.email, ...email });
         emailConfirmationSent = true;
       } catch (error) {
