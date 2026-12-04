@@ -1,5 +1,6 @@
 import { createBookReview, getApprovedBookReviews, readReviewInput, summariseReviews } from "@/lib/book-reviews";
-import { getReaderSession, normaliseReaderEmail, startReaderSession } from "@/lib/reader-auth";
+import { getReaderSession, normaliseReaderEmail } from "@/lib/reader-auth";
+import { requestReaderEmailVerification } from "@/lib/reader-email-verification";
 
 export async function GET(request: Request) {
   const bookSlug = new URL(request.url).searchParams.get("bookSlug")?.trim() ?? "";
@@ -29,10 +30,20 @@ export async function POST(request: Request) {
   const email = session?.email ?? normaliseReaderEmail(emailInput);
   if (!email) return Response.json({ error: "Enter your email to leave a review." }, { status: 400 });
 
+  if (!session) {
+    const locale = (body as { locale?: unknown }).locale;
+    try {
+      await requestReaderEmailVerification(email, locale, request);
+      return Response.json({ verificationRequired: true }, { status: 202 });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unable to send a verification email.";
+      return Response.json({ error: message }, { status: 503 });
+    }
+  }
+
   const name = parsed.name || session?.displayName || email.split("@")[0] || "Reader";
 
   try {
-    if (!session) await startReaderSession(email);
     const created = await createBookReview({ ...parsed, name, email });
     return Response.json(created, { status: 201 });
   } catch (error) {

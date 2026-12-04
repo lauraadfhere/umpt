@@ -99,6 +99,16 @@ export async function getContactMessages(): Promise<ContactMessage[]> {
   return (body.results ?? []).map(toMessage);
 }
 
+export async function getContactMessage(id: string): Promise<ContactMessage | null> {
+  if (!OBJECT_ID.test(id)) throw new Error("Invalid message id.");
+  const { url } = config();
+  const response = await fetch(`${url}/classes/${CLASS}/${id}`, { headers: writeHeaders(), cache: "no-store" });
+  const body = (await response.json().catch(() => ({}))) as ParseRecord & { error?: string };
+  if (response.status === 404) return null;
+  if (!response.ok || !body.objectId) throw new Error(body.error || `Parse returned ${response.status}.`);
+  return toMessage(body);
+}
+
 export async function setContactHandled(id: string, isHandled: boolean) {
   if (!OBJECT_ID.test(id)) throw new Error("Invalid message id.");
   const { url } = config();

@@ -19,6 +19,7 @@ type ReaderSession = { email: string; displayName: string };
 
 export function AskQuestionForm({ onSubmitted }: { onSubmitted?: () => void }) {
   const t = useTranslations("questions");
+  const tVerification = useTranslations("readerVerification");
   const locale = useLocale();
   const noticeRef = useRef<HTMLParagraphElement>(null);
   const [reader, setReader] = useState<ReaderSession | null>(null);
@@ -58,7 +59,11 @@ export function AskQuestionForm({ onSubmitted }: { onSubmitted?: () => void }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: title.trim(), body: body.trim(), name: name.trim(), email: email.trim(), locale }),
       });
-      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      const data = (await response.json().catch(() => ({}))) as { error?: string; verificationRequired?: boolean };
+      if (response.status === 202 && data.verificationRequired) {
+        setNotice({ kind: "success", text: tVerification("sent") });
+        return;
+      }
       if (!response.ok) throw new Error(data.error || t("saveError"));
       setTitle("");
       setBody("");

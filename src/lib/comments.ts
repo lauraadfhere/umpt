@@ -3,6 +3,7 @@ import type { PostSummary } from "@/lib/posts";
 import { MOCK_ROOT_COMMENTS_PER_POST } from "@/lib/mock-comments";
 import { config, query, textValue, writeHeaders, type ParseRecord } from "@/lib/parse";
 import { getProfileSettings } from "@/lib/profile";
+import { getReaderProfileSlugsByEmail } from "@/lib/reader-profile";
 import { plainToRichHtml, sanitizeRichText } from "@/lib/richtext";
 
 const COMMENT_CLASS = "Comment";
@@ -18,6 +19,7 @@ export type Comment = {
   isReply: boolean;
   likes: number;
   dislikes: number;
+  readerProfileSlug: string | null;
 };
 
 export type ModeratedComment = Comment & { slug: string; isApproved: boolean };
@@ -57,6 +59,7 @@ function toComment(record: ParseRecord): Comment {
     isReply: record.isReply === true,
     likes: countValue(record.likes),
     dislikes: countValue(record.dislikes),
+    readerProfileSlug: null,
   };
 }
 
@@ -68,7 +71,11 @@ export async function getComments({ slug, postId }: { slug: string; postId?: str
     limit: "100",
   });
   const records = await query(COMMENT_CLASS, parameters);
-  const comments = records.map(toComment);
+  const profileSlugs = await getReaderProfileSlugsByEmail(records.map((record) => textValue(record.userEmail)));
+  const comments = records.map((record) => ({
+    ...toComment(record),
+    readerProfileSlug: profileSlugs.get(textValue(record.userEmail).toLowerCase()) ?? null,
+  }));
   const roots = comments.filter((item) => !item.parentId).sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
   const replies = comments.filter((item) => item.parentId).sort((a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? ""));
   return [...roots, ...replies];
@@ -161,6 +168,7 @@ export async function createComment(input: {
   postId?: string;
   name: string;
   email?: string;
+  locale?: string;
   message: string;
   parentId?: string;
 }) {
@@ -192,6 +200,7 @@ export async function createComment(input: {
       ...(parentId ? { parentId } : {}),
       userName: input.name,
       userEmail: input.email?.trim().toLowerCase(),
+      locale: input.locale,
       content: input.message,
       isApproved: false,
       isDeleted: false,
@@ -286,7 +295,14 @@ export async function createCommentReply(parentId: string, message: string, auth
   });
   const body = (await response.json().catch(() => ({}))) as { objectId?: string; createdAt?: string; error?: string };
   if (!response.ok || !body.objectId) throw new Error(body.error || "Unable to save the reply.");
-  return { id: body.objectId, createdAt: body.createdAt ?? null };
+  return {
+    id: body.objectId,
+    createdAt: body.createdAt ?? null,
+    recipientEmail: textValue(parent.userEmail).trim().toLowerCase(),
+    recipientName: textValue(parent.userName) || textValue(parent.author) || "Reader",
+    slug: textValue(parent.articleSlug),
+    locale: textValue(parent.locale) || "en",
+  };
 }
 
 export function prepareCommentMessage(raw: string) {

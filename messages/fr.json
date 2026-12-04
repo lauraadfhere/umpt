@@ -98,6 +98,15 @@
       "accountTitle": "Compte lecteur",
       "displayName": "Nom affiché",
       "accountHint": "Le nom affiché provient de votre e-mail sauf si vous le changez en commentant.",
+      "publicBioTitle": "Profil public",
+      "publicBioHint": "Votre nom et votre biographie sont visibles par tous. Votre e-mail reste privé.",
+      "bio": "Biographie",
+      "bioPlaceholder": "Présentez-vous brièvement aux lecteurs.",
+      "saveBio": "Enregistrer le profil",
+      "savingBio": "Enregistrement du profil…",
+      "profileSaved": "Votre profil public est enregistré.",
+      "profileSaveError": "Impossible d’enregistrer votre profil.",
+      "viewPublicProfile": "Voir votre profil public",
       "insightPending": "{count, plural, one {# réponse attend la modération — modifiable dans Réponses.} other {# réponses attendent la modération — modifiables dans Réponses.}}",
       "insightEngaged": "Vous construisez un bon profil de lecture — continuez à participer.",
       "insightWelcome": "Bon retour. Explorez vos onglets ci-dessus.",
@@ -114,7 +123,30 @@
         "analytics": "Stats",
         "account": "Compte"
       }
+    },
+    "profile": {
+      "title": "Profil de {name}",
+      "bioTitle": "À propos",
+      "noBio": "Ce lecteur n’a pas encore ajouté de biographie.",
+      "metaDescription": "Profil public de {name} sur Buriet."
     }
+  },
+  "authorProfile": {
+    "title": "Publications de {name}",
+    "metaDescription": "Découvrez les articles de {name} sur Buriet.",
+    "worksTitle": "Articles publiés"
+  },
+  "readerVerification": {
+    "sent": "Si un nouveau lien peut être envoyé, il est en route. Ouvrez-le, puis revenez ici pour envoyer votre contribution.",
+    "title": "Vérifiez votre adresse e-mail",
+    "intro": "Confirmez cette adresse pour activer votre espace lecteur et continuer.",
+    "confirm": "Vérifier l’adresse e-mail",
+    "verifying": "Vérification…",
+    "verified": "Votre adresse e-mail est vérifiée. Vous pouvez maintenant utiliser votre espace lecteur.",
+    "continue": "Ouvrir mon espace lecteur",
+    "invalid": "Ce lien est invalide, expiré ou déjà utilisé.",
+    "failure": "Impossible de vérifier cette adresse. Veuillez réessayer.",
+    "requestNew": "Demander un nouveau lien de vérification"
   },
   "home": {
     "heroTitle": "UMPT WORLD OF TOMORROW",
@@ -633,6 +665,9 @@
       "sendReply": "Envoyer la réponse",
       "cancel": "Annuler",
       "replyError": "Impossible d'enregistrer la réponse.",
+      "replyEmailSent": "Réponse enregistrée et notification envoyée par e-mail.",
+      "replyEmailFailed": "Réponse enregistrée, mais l'e-mail de notification n'a pas pu être envoyé. Vérifiez la configuration OquMail.",
+      "replyNoEmail": "Réponse enregistrée. Aucun e-mail n'est associé à ce commentaire.",
       "inReplyTo": "En réponse à {name}"
     },
     "questions": {
@@ -708,6 +743,13 @@
       "empty": "Aucun message pour l'instant.",
       "noSubject": "Sans objet",
       "replyEmail": "Répondre par e-mail",
+      "composeReply": "Rédiger une réponse",
+      "replyLabel": "Votre réponse",
+      "sendReply": "Envoyer la réponse",
+      "sendingReply": "Envoi…",
+      "cancelReply": "Annuler",
+      "replySent": "E-mail de réponse envoyé.",
+      "replyError": "Impossible d'envoyer l'e-mail de réponse.",
       "markHandled": "Marquer traité",
       "markNew": "Marquer nouveau",
       "delete": "Supprimer",
@@ -1119,6 +1161,18 @@
     "sending": "Envoi…",
     "saved": "Merci. Votre message a été envoyé.",
     "saveError": "Impossible d'envoyer le message."
+  },
+  "humanCheck": {
+    "title": "Vérification humaine",
+    "instructions": "Saisissez les six lettres et chiffres affichés.",
+    "answer": "Saisissez le code",
+    "placeholder": "Code à six caractères",
+    "newCode": "Nouveau code",
+    "loading": "Chargement…",
+    "loadError": "Impossible de charger un code de vérification. Essayez un nouveau code.",
+    "invalid": "Le code est incorrect ou expiré. Actualisez-le et réessayez.",
+    "codeAccessible": "Code de vérification : {code}.",
+    "ready": "Code de vérification saisi."
   },
   "loading": "Chargement…",
   "feedback": "Avis",

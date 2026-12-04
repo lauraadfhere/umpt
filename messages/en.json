@@ -98,6 +98,15 @@
       "accountTitle": "Reader account",
       "displayName": "Display name",
       "accountHint": "Your display name is taken from your email unless you set another name when you comment.",
+      "publicBioTitle": "Public profile",
+      "publicBioHint": "Your name and bio are visible to everyone. Your email stays private.",
+      "bio": "Bio",
+      "bioPlaceholder": "Tell readers a little about yourself.",
+      "saveBio": "Save profile",
+      "savingBio": "Saving profile…",
+      "profileSaved": "Your public profile is saved.",
+      "profileSaveError": "Unable to save your profile.",
+      "viewPublicProfile": "View your public profile",
       "insightPending": "{count, plural, one {# answer is waiting for review. You can still edit it in the Answers tab.} other {# answers are waiting for review. You can still edit them in the Answers tab.}}",
       "insightEngaged": "You are building a strong reading profile — keep joining discussions on posts you care about.",
       "insightWelcome": "Welcome back. Explore your answers, posts, and analytics using the tabs above.",
@@ -114,7 +123,30 @@
         "analytics": "Stats",
         "account": "Account"
       }
+    },
+    "profile": {
+      "title": "{name}'s profile",
+      "bioTitle": "About",
+      "noBio": "This reader has not added a bio yet.",
+      "metaDescription": "Public reader profile for {name} on Buriet."
     }
+  },
+  "authorProfile": {
+    "title": "{name} — author",
+    "metaDescription": "Read posts by {name} on Buriet.",
+    "worksTitle": "Published posts"
+  },
+  "readerVerification": {
+    "sent": "If a new link can be sent, it is on its way. Open it, then return here and submit again.",
+    "title": "Verify your email",
+    "intro": "Confirm this address to activate your reader session and continue.",
+    "confirm": "Verify email",
+    "verifying": "Verifying…",
+    "verified": "Your email is verified. You can now use your reader account.",
+    "continue": "Open your reader space",
+    "invalid": "This link is invalid, expired, or already used.",
+    "failure": "We could not verify this email. Please try again.",
+    "requestNew": "Request a new verification link"
   },
   "home": {
     "heroTitle": "UMPT WORLD OF TOMORROW",
@@ -662,6 +694,9 @@
       "sendReply": "Send reply",
       "cancel": "Cancel",
       "replyError": "Unable to save the reply.",
+      "replyEmailSent": "Reply saved and email notification sent.",
+      "replyEmailFailed": "Reply saved, but the notification email could not be sent. Check OquMail configuration.",
+      "replyNoEmail": "Reply saved. This comment has no email address for notifications.",
       "inReplyTo": "In reply to {name}"
     },
     "questions": {
@@ -737,6 +772,13 @@
       "empty": "No messages yet.",
       "noSubject": "No subject",
       "replyEmail": "Reply by email",
+      "composeReply": "Write a reply",
+      "replyLabel": "Your reply",
+      "sendReply": "Send reply",
+      "sendingReply": "Sending…",
+      "cancelReply": "Cancel",
+      "replySent": "Reply email sent.",
+      "replyError": "Unable to send the reply email.",
       "markHandled": "Mark handled",
       "markNew": "Mark new",
       "delete": "Delete",
@@ -1162,6 +1204,18 @@
     "sending": "Sending…",
     "saved": "Thank you. Your feedback was sent.",
     "saveError": "Unable to send your feedback."
+  },
+  "humanCheck": {
+    "title": "Human check",
+    "instructions": "Type the six letters and numbers shown.",
+    "answer": "Enter the code",
+    "placeholder": "Six-character code",
+    "newCode": "New code",
+    "loading": "Loading…",
+    "loadError": "Could not load a verification code. Try a new code.",
+    "invalid": "That code is incorrect or expired. Refresh the code and try again.",
+    "codeAccessible": "Verification code: {code}.",
+    "ready": "Verification code entered."
   },
   "loading": "Loading…",
   "feedback": "Feedback",

@@ -38,7 +38,7 @@ export function normaliseReaderEmail(value: string) {
 
 function encodeSession(session: ReaderSession) {
   const expires = String(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
-  const body = JSON.stringify({ e: session.email, n: session.displayName, x: expires });
+  const body = JSON.stringify({ e: session.email, n: session.displayName, x: expires, v: 2, verified: true });
   const encoded = Buffer.from(body, "utf8").toString("base64url");
   return `${encoded}.${sign(encoded)}`;
 }
@@ -48,7 +48,14 @@ function decodeSession(token?: string | null): ReaderSession | null {
   const [encoded, signature] = token.split(".");
   if (!encoded || !signature || !safeEqual(signature, sign(encoded))) return null;
   try {
-    const parsed = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")) as { e?: string; n?: string; x?: string };
+    const parsed = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")) as {
+      e?: string;
+      n?: string;
+      x?: string;
+      v?: number;
+      verified?: boolean;
+    };
+    if (parsed.v !== 2 || parsed.verified !== true) return null;
     if (!parsed.e || !parsed.x || Number(parsed.x) < Date.now()) return null;
     const email = normaliseReaderEmail(parsed.e);
     if (!email) return null;
@@ -64,7 +71,7 @@ export async function getReaderSession(): Promise<ReaderSession | null> {
   return decodeSession(store.get(COOKIE_NAME)?.value);
 }
 
-export async function startReaderSession(emailInput: string): Promise<ReaderSession> {
+export async function startVerifiedReaderSession(emailInput: string): Promise<ReaderSession> {
   const email = normaliseReaderEmail(emailInput);
   if (!email) throw new Error("Enter a valid email address.");
   const session: ReaderSession = { email, displayName: displayNameFromEmail(email) };

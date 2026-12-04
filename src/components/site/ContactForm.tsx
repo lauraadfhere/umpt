@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { uploadPublicImage } from "@/lib/client-upload";
 import { parseRichText, richTextToPlain } from "@/lib/richtext";
+import { HumanCheck } from "@/components/site/HumanCheck";
 
 const inputClass = "w-full border border-rule bg-white px-3 py-2 text-[14px] outline-none focus:border-link";
 const labelClass = "mb-1 block text-[13px] font-semibold text-text";
@@ -17,6 +18,7 @@ function messageText(html: string) {
 
 export function ContactForm() {
   const t = useTranslations("pages.contact");
+  const tHumanCheck = useTranslations("humanCheck");
   const locale = useLocale();
   const successRef = useRef<HTMLDivElement>(null);
   const [name, setName] = useState("");
@@ -26,6 +28,9 @@ export function ContactForm() {
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [humanCheckToken, setHumanCheckToken] = useState("");
+  const [humanCheckAnswer, setHumanCheckAnswer] = useState("");
+  const [humanCheckVersion, setHumanCheckVersion] = useState(0);
 
   useEffect(() => {
     if (submitted) successRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -41,7 +46,15 @@ export function ContactForm() {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, subject, message: message.trim(), locale }),
+        body: JSON.stringify({
+          name,
+          email,
+          subject,
+          message: message.trim(),
+          locale,
+          humanCheckToken,
+          humanCheckAnswer,
+        }),
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) throw new Error(data.error || t("saveError"));
@@ -49,9 +62,12 @@ export function ContactForm() {
       setEmail("");
       setSubject("");
       setMessage("");
+      setHumanCheckAnswer("");
+      setHumanCheckToken("");
+      setHumanCheckVersion((version) => version + 1);
       setSubmitted(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("saveError"));
+      setError(err instanceof Error && err.message === "HUMAN_CHECK_INVALID" ? tHumanCheck("invalid") : err instanceof Error ? err.message : t("saveError"));
     } finally {
       setSubmitting(false);
     }
@@ -111,6 +127,14 @@ export function ContactForm() {
           uploadImage={uploadPublicImage}
         />
       </div>
+      <HumanCheck
+        key={humanCheckVersion}
+        scope="contact"
+        token={humanCheckToken}
+        answer={humanCheckAnswer}
+        onTokenChange={setHumanCheckToken}
+        onAnswerChange={setHumanCheckAnswer}
+      />
       {error ? (
         <p role="alert" className="border-s-4 border-new bg-white px-3 py-2 text-[14px] text-new">
           {error}
@@ -123,7 +147,7 @@ export function ContactForm() {
       ) : null}
       <button
         type="submit"
-        disabled={submitting || !messageText(message)}
+        disabled={submitting || !messageText(message) || !humanCheckToken || humanCheckAnswer.length !== 6}
         className="min-h-11 bg-link px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-link-hover disabled:opacity-60"
       >
         {submitting ? t("sending") : t("submit")}

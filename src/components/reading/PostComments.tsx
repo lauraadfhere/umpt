@@ -12,6 +12,7 @@ import { SectionTitle } from "@/components/ui/SectionTitle";
 import { CommentMessageBody } from "@/components/reading/CommentMessageBody";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { uploadPublicImage } from "@/lib/client-upload";
+import { HumanCheck } from "@/components/site/HumanCheck";
 
 type Comment = {
   id: string;
@@ -22,6 +23,7 @@ type Comment = {
   isReply: boolean;
   likes: number;
   dislikes: number;
+  readerProfileSlug: string | null;
 };
 
 type ReaderSession = { email: string; displayName: string };
@@ -44,7 +46,7 @@ function InlineReplyForm({
 }: {
   parentId: string;
   canReply: boolean;
-  onSubmit: (parentId: string, message: string) => Promise<void>;
+  onSubmit: (parentId: string, message: string) => Promise<boolean>;
   t: ReturnType<typeof useTranslations>;
 }) {
   const [open, setOpen] = useState(false);
@@ -78,9 +80,11 @@ function InlineReplyForm({
           onClick={async () => {
             setBusy(true);
             try {
-              await onSubmit(parentId, message);
-              setMessage("");
-              setOpen(false);
+              const submitted = await onSubmit(parentId, message);
+              if (submitted) {
+                setMessage("");
+                setOpen(false);
+              }
             } finally {
               setBusy(false);
             }
@@ -116,7 +120,7 @@ function CommentReplyBlock({
   votedIds: Set<string>;
   hydrated: boolean;
   onVote: (id: string, direction: "like" | "dislike") => void;
-  onSubmitReply: (parentId: string, message: string) => Promise<void>;
+  onSubmitReply: (parentId: string, message: string) => Promise<boolean>;
   canReply: boolean;
   t: ReturnType<typeof useTranslations>;
   locale: string;
@@ -132,7 +136,15 @@ function CommentReplyBlock({
         <AuthorAvatar name={comment.name} src={avatarFor(comment)} className={isNested ? "size-8" : "size-10"} useDefault />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <p className="text-[14px] font-semibold text-text sm:text-[14px]">{comment.name}</p>
+            <p className="text-[14px] font-semibold text-text sm:text-[14px]">
+              {comment.readerProfileSlug ? (
+                <Link href={`/user/${comment.readerProfileSlug}`} className="text-link hover:underline">
+                  {comment.name}
+                </Link>
+              ) : (
+                comment.name
+              )}
+            </p>
             {isNested ? (
               <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">{t("replyBadge")}</span>
             ) : null}
@@ -203,6 +215,8 @@ export function PostComments({
   editorial?: { name: string; avatarUrl?: string };
 }) {
   const t = useTranslations("reading.comments");
+  const tVerification = useTranslations("readerVerification");
+  const tHumanCheck = useTranslations("humanCheck");
   const locale = useLocale();
   const [comments, setComments] = useState<Comment[]>([]);
   const [reader, setReader] = useState<ReaderSession | null>(null);
@@ -216,6 +230,9 @@ export function PostComments({
   const [votedIds, setVotedIds] = useState<Set<string>>(new Set());
   const [hydrated, setHydrated] = useState(false);
   const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+  const [humanCheckToken, setHumanCheckToken] = useState("");
+  const [humanCheckAnswer, setHumanCheckAnswer] = useState("");
+  const [humanCheckVersion, setHumanCheckVersion] = useState(0);
 
   const { roots, descendants } = useMemo(() => indexCommentsByParent(comments), [comments]);
 
@@ -268,9 +285,13 @@ export function PostComments({
       const response = await fetch("/api/reader/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: email.trim(), locale }),
       });
-      const data = (await response.json()) as { session?: ReaderSession; error?: string };
+      const data = (await response.json()) as { session?: ReaderSession; error?: string; verificationSent?: boolean };
+      if (response.status === 202 && data.verificationSent) {
+        setStatus(tVerification("sent"));
+        return;
+      }
       if (!response.ok) throw new Error(data.error || t("signInError"));
       if (data.session) {
         setReader(data.session);
@@ -285,11 +306,11 @@ export function PostComments({
     }
   }
 
-  async function postComment(body: { message: string; parentId?: string }) {
-    if (!messageText(body.message)) return;
+  async function postComment(body: { message: string; parentId?: string }): Promise<boolean> {
+    if (!messageText(body.message)) return false;
     if (!reader && !email.trim()) {
       setNotice({ kind: "error", text: t("emailRequired") });
-      return;
+      return false;
     }
     setSubmitting(true);
     setStatus(t("sending"));
@@ -301,13 +322,24 @@ export function PostComments({
         body: JSON.stringify({
           slug,
           postId,
+          locale,
           email: email.trim(),
           name: name.trim() || undefined,
           message: body.message.trim(),
+          humanCheckToken,
+          humanCheckAnswer,
           ...(body.parentId ? { parentId: body.parentId } : {}),
         }),
       });
-      const data = (await response.json()) as { error?: string; session?: ReaderSession };
+      const data = (await response.json()) as { error?: string; session?: ReaderSession; verificationRequired?: boolean };
+      if (response.status === 202 && data.verificationRequired) {
+        setHumanCheckAnswer("");
+        setHumanCheckToken("");
+        setHumanCheckVersion((version) => version + 1);
+        setStatus("");
+        setNotice({ kind: "success", text: tVerification("sent") });
+        return false;
+      }
       if (!response.ok) throw new Error(data.error || t("saveError"));
       if (!reader && email.trim()) {
         const sessionResponse = await fetch("/api/reader/session");
@@ -315,14 +347,24 @@ export function PostComments({
         if (sessionData.session) setReader(sessionData.session);
       }
       if (!body.parentId) setMessage("");
+      setHumanCheckAnswer("");
+      setHumanCheckToken("");
+      setHumanCheckVersion((version) => version + 1);
       const successText = body.parentId ? t("replySaved") : t("saved");
       setStatus("");
       setNotice({ kind: "success", text: successText });
       await loadComments();
+      return true;
     } catch (error) {
-      const text = error instanceof Error ? error.message : t("saveError");
+      const text =
+        error instanceof Error && error.message === "HUMAN_CHECK_INVALID"
+          ? tHumanCheck("invalid")
+          : error instanceof Error
+            ? error.message
+            : t("saveError");
       setStatus("");
       setNotice({ kind: "error", text });
+      return false;
     } finally {
       setSubmitting(false);
     }
@@ -455,11 +497,21 @@ export function PostComments({
             uploadImage={uploadPublicImage}
           />
         </div>
+        <div className="mt-4">
+          <HumanCheck
+            key={humanCheckVersion}
+            scope="comment"
+            token={humanCheckToken}
+            answer={humanCheckAnswer}
+            onTokenChange={setHumanCheckToken}
+            onAnswerChange={setHumanCheckAnswer}
+          />
+        </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-[12px] text-muted">{t("reviewed")}</p>
           <button
             type="submit"
-            disabled={submitting || !messageText(message)}
+            disabled={submitting || !messageText(message) || !humanCheckToken || humanCheckAnswer.length !== 6}
             className="min-h-11 touch-manipulation bg-link px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-link-hover disabled:opacity-60"
           >
             {submitting ? t("sending") : t("submit")}

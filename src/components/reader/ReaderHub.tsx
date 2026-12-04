@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatDate } from "@/lib/format";
 import { parseRichText, richTextToPlain } from "@/lib/richtext";
+import type { ReaderProfile } from "@/lib/reader-profile-config";
 import type { ReaderActivityStats, ReaderComment } from "@/lib/comments";
 import type { ReaderSession } from "@/lib/reader-auth";
 
@@ -14,6 +15,7 @@ type HubPayload = {
   session: ReaderSession;
   comments: ReaderComment[];
   stats: ReaderActivityStats;
+  profile: ReaderProfile | null;
 };
 
 function plainMessage(html: string) {
@@ -182,6 +184,7 @@ function CommentRow({
 
 export function ReaderHub({ locale, initialTab = "overview" }: { locale: string; initialTab?: TabKey }) {
   const t = useTranslations("reader.hub");
+  const tVerification = useTranslations("readerVerification");
   const router = useRouter();
   const [tab, setTab] = useState<TabKey>(initialTab);
   const [data, setData] = useState<HubPayload | null>(null);
@@ -189,9 +192,13 @@ export function ReaderHub({ locale, initialTab = "overview" }: { locale: string;
   const [signInEmail, setSignInEmail] = useState("");
   const [signInBusy, setSignInBusy] = useState(false);
   const [signInError, setSignInError] = useState("");
+  const [signInNotice, setSignInNotice] = useState("");
+  const [profileName, setProfileName] = useState("");
+  const [profileBio, setProfileBio] = useState("");
+  const [profileBusy, setProfileBusy] = useState(false);
+  const [profileStatus, setProfileStatus] = useState<{ kind: "success" | "error"; text: string } | null>(null);
 
   const load = useCallback(() => {
-    setLoading(true);
     fetch("/api/reader/hub")
       .then(async (response) => {
         const payload = (await response.json()) as HubPayload & { error?: string };
@@ -200,6 +207,8 @@ export function ReaderHub({ locale, initialTab = "overview" }: { locale: string;
           return;
         }
         if (!response.ok) throw new Error(payload.error || t("loadError"));
+        setProfileName(payload.profile?.displayName ?? payload.session.displayName);
+        setProfileBio(payload.profile?.bio ?? "");
         setData(payload);
       })
       .catch(() => setData(null))
@@ -230,13 +239,18 @@ export function ReaderHub({ locale, initialTab = "overview" }: { locale: string;
     event.preventDefault();
     setSignInBusy(true);
     setSignInError("");
+    setSignInNotice("");
     try {
       const response = await fetch("/api/reader/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: signInEmail.trim() }),
+        body: JSON.stringify({ email: signInEmail.trim(), locale }),
       });
-      const body = (await response.json()) as { error?: string };
+      const body = (await response.json()) as { error?: string; verificationSent?: boolean };
+      if (response.status === 202 && body.verificationSent) {
+        setSignInNotice(tVerification("sent"));
+        return;
+      }
       if (!response.ok) throw new Error(body.error || t("signInError"));
       load();
     } catch (caught) {
@@ -252,6 +266,29 @@ export function ReaderHub({ locale, initialTab = "overview" }: { locale: string;
     router.refresh();
   }
 
+  async function saveProfile(event: React.FormEvent) {
+    event.preventDefault();
+    if (profileBusy) return;
+    setProfileBusy(true);
+    setProfileStatus(null);
+    try {
+      const response = await fetch("/api/reader/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ displayName: profileName, bio: profileBio }),
+      });
+      const body = (await response.json()) as { profile?: ReaderProfile; error?: string };
+      const profile = body.profile;
+      if (!response.ok || !profile) throw new Error(body.error || t("profileSaveError"));
+      setData((current) => (current ? { ...current, profile } : current));
+      setProfileStatus({ kind: "success", text: t("profileSaved") });
+    } catch (error) {
+      setProfileStatus({ kind: "error", text: error instanceof Error ? error.message : t("profileSaveError") });
+    } finally {
+      setProfileBusy(false);
+    }
+  }
+
   if (loading && !data) {
     return <p className="px-6 py-12 text-center text-[15px] text-muted">{t("loading")}</p>;
   }
@@ -264,6 +301,7 @@ export function ReaderHub({ locale, initialTab = "overview" }: { locale: string;
         onSubmit={signIn}
         busy={signInBusy}
         error={signInError}
+        notice={signInNotice}
         t={t}
       />
     );
@@ -371,7 +409,7 @@ export function ReaderHub({ locale, initialTab = "overview" }: { locale: string;
         )}
 
         {tab === "account" && (
-          <section className="max-w-lg space-y-4 border border-rule bg-white p-5">
+          <section className="max-w-lg space-y-5 border border-rule bg-white p-5">
             <h2 className="text-[17px] font-semibold text-text">{t("accountTitle")}</h2>
             <p className="text-[14px] text-text">
               <span className="font-semibold">{t("displayName")}:</span> {session.displayName}
@@ -380,6 +418,53 @@ export function ReaderHub({ locale, initialTab = "overview" }: { locale: string;
               <span className="font-semibold">{t("email")}:</span> {session.email}
             </p>
             <p className="text-[13px] leading-relaxed text-muted">{t("accountHint")}</p>
+            <div className="border-t border-rule pt-5">
+              <h3 className="text-[15px] font-semibold text-text">{t("publicBioTitle")}</h3>
+              <p className="mt-1 text-[13px] leading-relaxed text-muted">{t("publicBioHint")}</p>
+              <form onSubmit={saveProfile} className="mt-4 space-y-4">
+                <label className="block text-[13px] font-semibold text-text">
+                  {t("displayName")}
+                  <input
+                    value={profileName}
+                    onChange={(event) => setProfileName(event.target.value)}
+                    maxLength={80}
+                    required
+                    className="mt-1 min-h-11 w-full border border-rule px-3 py-2 text-[14px] font-normal outline-none focus:border-link"
+                  />
+                </label>
+                <label className="block text-[13px] font-semibold text-text">
+                  {t("bio")}
+                  <textarea
+                    value={profileBio}
+                    onChange={(event) => setProfileBio(event.target.value)}
+                    maxLength={800}
+                    rows={5}
+                    className="mt-1 w-full resize-y border border-rule px-3 py-2 text-[14px] font-normal outline-none focus:border-link"
+                    placeholder={t("bioPlaceholder")}
+                  />
+                  <span className="mt-1 block text-end text-[12px] font-normal text-muted">{profileBio.length}/800</span>
+                </label>
+                <button
+                  type="submit"
+                  disabled={profileBusy}
+                  className="min-h-11 touch-manipulation bg-link px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-link-hover disabled:opacity-60"
+                >
+                  {profileBusy ? t("savingBio") : t("saveBio")}
+                </button>
+                {profileStatus ? (
+                  <p role="status" aria-live="polite" className={`text-[13px] ${profileStatus.kind === "error" ? "text-new" : "text-edition"}`}>
+                    {profileStatus.text}
+                  </p>
+                ) : null}
+                {data.profile?.slug ? (
+                  <p>
+                    <Link href={`/user/${data.profile.slug}`} className="text-[13px] font-semibold text-link underline underline-offset-2 hover:text-link-hover">
+                      {t("viewPublicProfile")}
+                    </Link>
+                  </p>
+                ) : null}
+              </form>
+            </div>
             <button type="button" onClick={() => void signOut()} className="bg-black px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-[#222]">
               {t("signOut")}
             </button>
@@ -417,6 +502,7 @@ function SignInForm({
   onSubmit,
   busy,
   error,
+  notice,
   t,
 }: {
   email: string;
@@ -424,6 +510,7 @@ function SignInForm({
   onSubmit: (event: React.FormEvent) => void;
   busy: boolean;
   error: string;
+  notice: string;
   t: ReturnType<typeof useTranslations>;
 }) {
   return (
@@ -445,6 +532,11 @@ function SignInForm({
         {error ? (
           <p role="alert" className="text-[13px] text-new">
             {error}
+          </p>
+        ) : null}
+        {notice ? (
+          <p role="status" aria-live="polite" className="text-[13px] text-text">
+            {notice}
           </p>
         ) : null}
         <button type="submit" disabled={busy} className="w-full bg-link py-2.5 text-[14px] font-semibold text-white hover:bg-link-hover disabled:opacity-60">

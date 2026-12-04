@@ -1,5 +1,6 @@
 import { createVisitorQuestion, getApprovedQuestions, readQuestionInput } from "@/lib/questions";
-import { getReaderSession, normaliseReaderEmail, startReaderSession } from "@/lib/reader-auth";
+import { getReaderSession, normaliseReaderEmail } from "@/lib/reader-auth";
+import { requestReaderEmailVerification } from "@/lib/reader-email-verification";
 
 export async function GET() {
   try {
@@ -23,20 +24,30 @@ export async function POST(request: Request) {
   if ("error" in parsed) return Response.json({ error: parsed.error }, { status: 400 });
 
   const session = await getReaderSession();
-  const emailInput = typeof (body as { email?: unknown }).email === "string" ? (body as { email: string }).email.trim() : "";
+  const input = body as { email?: unknown; locale?: unknown };
+  const emailInput = typeof input.email === "string" ? input.email.trim() : "";
   const email = session?.email ?? normaliseReaderEmail(emailInput);
   if (!email) {
     return Response.json({ error: "Enter your email to ask a question." }, { status: 400 });
   }
 
+  if (!session) {
+    try {
+      await requestReaderEmailVerification(email, parsed.input.locale, request);
+      return Response.json({ verificationRequired: true }, { status: 202 });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unable to send a verification email.";
+      return Response.json({ error: message }, { status: 503 });
+    }
+  }
+
   const name =
     parsed.input.askerName ||
-    session?.displayName ||
+    session.displayName ||
     email.split("@")[0] ||
     "Visitor";
 
   try {
-    if (!session) await startReaderSession(email);
     const result = await createVisitorQuestion({
       ...parsed.input,
       askerName: name,

@@ -3,9 +3,9 @@ import { routing } from "@/i18n/routing";
 
 /**
  * Public address of the site, used for canonical links, the sitemap and structured data.
- * Production default is https://umpl.ca so robots/sitemap never fall back to localhost.
+ * Production default is https://buriet.co.uk so canonical URLs never fall back to localhost.
  */
-export const PRODUCTION_SITE_URL = "https://umpl.ca";
+export const PRODUCTION_SITE_URL = "https://buriet.co.uk";
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.NODE_ENV === "production" ? PRODUCTION_SITE_URL : "http://localhost:3000")

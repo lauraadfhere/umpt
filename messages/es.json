@@ -98,6 +98,15 @@
       "accountTitle": "Cuenta de lector",
       "displayName": "Nombre visible",
       "accountHint": "El nombre sale de tu correo salvo que cambies al comentar.",
+      "publicBioTitle": "Perfil público",
+      "publicBioHint": "Tu nombre y biografía son visibles para todos. Tu correo permanece privado.",
+      "bio": "Biografía",
+      "bioPlaceholder": "Cuéntales algo sobre ti a los lectores.",
+      "saveBio": "Guardar perfil",
+      "savingBio": "Guardando perfil…",
+      "profileSaved": "Tu perfil público está guardado.",
+      "profileSaveError": "No se pudo guardar tu perfil.",
+      "viewPublicProfile": "Ver tu perfil público",
       "insightPending": "{count, plural, one {# respuesta espera revisión — editable en Respuestas.} other {# respuestas esperan revisión.}}",
       "insightEngaged": "Vas construyendo un buen perfil — sigue participando.",
       "insightWelcome": "Bienvenido de nuevo. Usa las pestañas de arriba.",
@@ -114,7 +123,30 @@
         "analytics": "Stats",
         "account": "Cuenta"
       }
+    },
+    "profile": {
+      "title": "Perfil de {name}",
+      "bioTitle": "Acerca de",
+      "noBio": "Este lector aún no ha añadido una biografía.",
+      "metaDescription": "Perfil público de {name} en Buriet."
     }
+  },
+  "authorProfile": {
+    "title": "Publicaciones de {name}",
+    "metaDescription": "Lee las publicaciones de {name} en Buriet.",
+    "worksTitle": "Publicaciones"
+  },
+  "readerVerification": {
+    "sent": "Si se puede enviar un nuevo enlace, está en camino. Ábrelo y vuelve aquí para enviar tu aportación.",
+    "title": "Verifica tu correo",
+    "intro": "Confirma esta dirección para activar tu espacio de lector y continuar.",
+    "confirm": "Verificar correo",
+    "verifying": "Verificando…",
+    "verified": "Tu correo está verificado. Ya puedes usar tu cuenta de lector.",
+    "continue": "Abrir mi espacio de lector",
+    "invalid": "Este enlace no es válido, ha caducado o ya se utilizó.",
+    "failure": "No se pudo verificar este correo. Inténtalo de nuevo.",
+    "requestNew": "Solicitar un nuevo enlace de verificación"
   },
   "home": {
     "heroTitle": "UMPT WORLD OF TOMORROW",
@@ -633,6 +665,9 @@
       "sendReply": "Send reply",
       "cancel": "Cancel",
       "replyError": "Unable to save the reply.",
+      "replyEmailSent": "Respuesta guardada y aviso enviado por correo.",
+      "replyEmailFailed": "Respuesta guardada, pero no se pudo enviar el aviso por correo. Comprueba la configuración de OquMail.",
+      "replyNoEmail": "Respuesta guardada. Este comentario no tiene una dirección de correo para avisos.",
       "inReplyTo": "En respuesta a {name}"
     },
     "questions": {
@@ -708,6 +743,13 @@
       "empty": "No messages yet.",
       "noSubject": "Sin asunto",
       "replyEmail": "Responder por correo",
+      "composeReply": "Escribir una respuesta",
+      "replyLabel": "Tu respuesta",
+      "sendReply": "Enviar respuesta",
+      "sendingReply": "Enviando…",
+      "cancelReply": "Cancelar",
+      "replySent": "Correo de respuesta enviado.",
+      "replyError": "No se pudo enviar el correo de respuesta.",
       "markHandled": "Mark handled",
       "markNew": "Mark new",
       "delete": "Delete",
@@ -1119,6 +1161,18 @@
     "sending": "Enviando…",
     "saved": "Gracias. Sus comentarios fueron enviados.",
     "saveError": "No se pudieron enviar los comentarios."
+  },
+  "humanCheck": {
+    "title": "Verificación humana",
+    "instructions": "Escriba las seis letras y números que aparecen.",
+    "answer": "Introduzca el código",
+    "placeholder": "Código de seis caracteres",
+    "newCode": "Nuevo código",
+    "loading": "Cargando…",
+    "loadError": "No se pudo cargar un código de verificación. Pruebe con uno nuevo.",
+    "invalid": "El código es incorrecto o ha caducado. Actualícelo e inténtelo de nuevo.",
+    "codeAccessible": "Código de verificación: {code}.",
+    "ready": "Código de verificación introducido."
   },
   "loading": "Cargando…",
   "feedback": "Comentarios",

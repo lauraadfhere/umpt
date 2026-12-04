@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { authorProfileSlug } from "@/lib/author-profiles";
 import { formatDate, yearOf } from "@/lib/format";
 import { ABSTRACT_ID, bodyToPlain, INTRO_ID, parsePostBody } from "@/lib/post-sections";
 import { getPost, type Post } from "@/lib/posts";
@@ -167,7 +169,9 @@ export default async function PostPage({ params }: Props) {
                   {bylines.map((author) => (
                     <li key={author} className="flex items-center gap-1.5">
                       <AuthorAvatar name={author} src={authorAvatarSrc(author)} className="size-[18px]" />
-                      {author}
+                      <Link href={`/author/${authorProfileSlug(author)}`} className="text-link hover:underline">
+                        {author}
+                      </Link>
                     </li>
                   ))}
                 </ul>

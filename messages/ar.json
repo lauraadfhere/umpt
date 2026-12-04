@@ -98,6 +98,15 @@
       "accountTitle": "حساب القارئ",
       "displayName": "الاسم المعروض",
       "accountHint": "يُستمد الاسم من بريدك ما لم تغيّره عند التعليق.",
+      "publicBioTitle": "الملف العام",
+      "publicBioHint": "اسمك وسيرتك الذاتية ظاهران للجميع. يبقى بريدك الإلكتروني خاصًا.",
+      "bio": "السيرة الذاتية",
+      "bioPlaceholder": "عرّف القراء بنفسك بإيجاز.",
+      "saveBio": "حفظ الملف",
+      "savingBio": "جارٍ حفظ الملف…",
+      "profileSaved": "تم حفظ ملفك العام.",
+      "profileSaveError": "تعذّر حفظ ملفك.",
+      "viewPublicProfile": "عرض ملفك العام",
       "insightPending": "{count} إجابة بانتظار المراجعة — يمكنك تعديلها في تبويب الإجابات.",
       "insightEngaged": "تبني ملفًا قويًا — واصل المشاركة.",
       "insightWelcome": "مرحبًا بعودتك. استخدم التبويبات أعلاه.",
@@ -114,7 +123,30 @@
         "analytics": "إحصاء",
         "account": "حساب"
       }
+    },
+    "profile": {
+      "title": "الملف الشخصي لـ{name}",
+      "bioTitle": "نبذة",
+      "noBio": "لم يضف هذا القارئ نبذة بعد.",
+      "metaDescription": "الملف العام للقارئ {name} على Buriet."
     }
+  },
+  "authorProfile": {
+    "title": "منشورات {name}",
+    "metaDescription": "اقرأ منشورات {name} على Buriet.",
+    "worksTitle": "المنشورات المنشورة"
+  },
+  "readerVerification": {
+    "sent": "إذا أمكن إرسال رابط جديد فسيصلك قريبًا. افتحه ثم عد إلى هنا وأرسل مساهمتك مجددًا.",
+    "title": "تحقق من بريدك الإلكتروني",
+    "intro": "أكّد هذا العنوان لتفعيل مساحة القارئ والمتابعة.",
+    "confirm": "تحقق من البريد الإلكتروني",
+    "verifying": "جارٍ التحقق…",
+    "verified": "تم التحقق من بريدك الإلكتروني. يمكنك الآن استخدام حساب القارئ.",
+    "continue": "فتح مساحة القارئ",
+    "invalid": "هذا الرابط غير صالح أو منتهي الصلاحية أو مستخدم بالفعل.",
+    "failure": "تعذّر التحقق من البريد الإلكتروني. حاول مرة أخرى.",
+    "requestNew": "طلب رابط تحقق جديد"
   },
   "home": {
     "heroTitle": "UMPT WORLD OF TOMORROW",
@@ -633,6 +665,9 @@
       "sendReply": "Send reply",
       "cancel": "Cancel",
       "replyError": "Unable to save the reply.",
+      "replyEmailSent": "تم حفظ الرد وإرسال إشعار بالبريد الإلكتروني.",
+      "replyEmailFailed": "تم حفظ الرد، لكن تعذّر إرسال إشعار البريد الإلكتروني. تحقّق من إعداد OquMail.",
+      "replyNoEmail": "تم حفظ الرد. لا يوجد عنوان بريد إلكتروني مرتبط بهذا التعليق.",
       "inReplyTo": "ردًا على {name}"
     },
     "questions": {
@@ -708,6 +743,13 @@
       "empty": "No messages yet.",
       "noSubject": "بدون موضوع",
       "replyEmail": "الرد بالبريد",
+      "composeReply": "اكتب ردًا",
+      "replyLabel": "ردك",
+      "sendReply": "إرسال الرد",
+      "sendingReply": "جارٍ الإرسال…",
+      "cancelReply": "إلغاء",
+      "replySent": "تم إرسال رسالة الرد.",
+      "replyError": "تعذّر إرسال رسالة الرد.",
       "markHandled": "Mark handled",
       "markNew": "Mark new",
       "delete": "Delete",
@@ -1119,6 +1161,18 @@
     "sending": "جارٍ الإرسال…",
     "saved": "شكرًا. تم إرسال ملاحظاتك.",
     "saveError": "تعذّر إرسال الملاحظات."
+  },
+  "humanCheck": {
+    "title": "التحقق من أنك إنسان",
+    "instructions": "اكتب الأحرف والأرقام الستة الظاهرة.",
+    "answer": "أدخل الرمز",
+    "placeholder": "رمز من ستة أحرف",
+    "newCode": "رمز جديد",
+    "loading": "جارٍ التحميل…",
+    "loadError": "تعذّر تحميل رمز التحقق. جرّب رمزًا جديدًا.",
+    "invalid": "الرمز غير صحيح أو انتهت صلاحيته. حدّث الرمز وحاول مرة أخرى.",
+    "codeAccessible": "رمز التحقق: {code}.",
+    "ready": "تم إدخال رمز التحقق."
   },
   "loading": "جارٍ التحميل…",
   "feedback": "ملاحظات",

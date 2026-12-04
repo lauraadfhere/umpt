@@ -2,12 +2,14 @@
 
 import { FormEvent, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { HumanCheck } from "@/components/site/HumanCheck";
 
 const inputClass = "w-full border border-rule bg-white px-3 py-2 text-[14px] outline-none focus:border-link";
 const labelClass = "mb-1 block text-[13px] font-semibold text-text";
 
 export function FeedbackForm() {
   const t = useTranslations("feedbackPage");
+  const tHumanCheck = useTranslations("humanCheck");
   const locale = useLocale();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -15,6 +17,9 @@ export function FeedbackForm() {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [humanCheckToken, setHumanCheckToken] = useState("");
+  const [humanCheckAnswer, setHumanCheckAnswer] = useState("");
+  const [humanCheckVersion, setHumanCheckVersion] = useState(0);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,6 +37,8 @@ export function FeedbackForm() {
           subject: t("defaultSubject"),
           message,
           locale,
+          humanCheckToken,
+          humanCheckAnswer,
         }),
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string };
@@ -39,10 +46,13 @@ export function FeedbackForm() {
       setName("");
       setEmail("");
       setMessage("");
+      setHumanCheckAnswer("");
+      setHumanCheckToken("");
+      setHumanCheckVersion((version) => version + 1);
       setStatus(t("saved"));
     } catch (err) {
       setStatus("");
-      setError(err instanceof Error ? err.message : t("saveError"));
+      setError(err instanceof Error && err.message === "HUMAN_CHECK_INVALID" ? tHumanCheck("invalid") : err instanceof Error ? err.message : t("saveError"));
     } finally {
       setSubmitting(false);
     }
@@ -99,6 +109,14 @@ export function FeedbackForm() {
           className={inputClass}
         />
       </div>
+      <HumanCheck
+        key={humanCheckVersion}
+        scope="contact"
+        token={humanCheckToken}
+        answer={humanCheckAnswer}
+        onTokenChange={setHumanCheckToken}
+        onAnswerChange={setHumanCheckAnswer}
+      />
       {error ? (
         <p role="alert" className="border-s-4 border-new bg-white px-3 py-2 text-[14px] text-new">
           {error}
@@ -109,7 +127,11 @@ export function FeedbackForm() {
           {status}
         </p>
       ) : null}
-      <button type="submit" disabled={submitting} className="bg-link px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-link-hover disabled:opacity-60">
+      <button
+        type="submit"
+        disabled={submitting || !humanCheckToken || humanCheckAnswer.length !== 6}
+        className="bg-link px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-link-hover disabled:opacity-60"
+      >
         {submitting ? t("sending") : t("submit")}
       </button>
     </form>

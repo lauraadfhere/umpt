@@ -1,5 +1,7 @@
 import { createComment, getComments, prepareCommentMessage } from "@/lib/comments";
-import { getReaderSession, normaliseReaderEmail, startReaderSession } from "@/lib/reader-auth";
+import { verifyHumanCheck } from "@/lib/human-check";
+import { getReaderSession, normaliseReaderEmail } from "@/lib/reader-auth";
+import { requestReaderEmailVerification } from "@/lib/reader-email-verification";
 
 const MAX_NAME_LENGTH = 80;
 const MAX_COMMENT_LENGTH = 12_000;
@@ -21,11 +23,25 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  let input: { slug?: unknown; postId?: unknown; name?: unknown; email?: unknown; message?: unknown; parentId?: unknown };
+  let input: {
+    slug?: unknown;
+    postId?: unknown;
+    name?: unknown;
+    email?: unknown;
+    message?: unknown;
+    parentId?: unknown;
+    humanCheckToken?: unknown;
+    humanCheckAnswer?: unknown;
+    locale?: unknown;
+  };
   try {
     input = await request.json();
   } catch {
     return Response.json({ error: "Invalid request body." }, { status: 400 });
+  }
+
+  if (!verifyHumanCheck(input.humanCheckToken, input.humanCheckAnswer, "comment")) {
+    return Response.json({ error: "HUMAN_CHECK_INVALID" }, { status: 400 });
   }
 
   const slug = typeof input.slug === "string" ? input.slug.trim() : "";
@@ -41,15 +57,26 @@ export async function POST(request: Request) {
   if (!email) {
     return Response.json({ error: "Enter your email to comment. No password is required." }, { status: 400 });
   }
+
+  if (!session) {
+    try {
+      await requestReaderEmailVerification(email, input.locale, request);
+      return Response.json({ verificationRequired: true }, { status: 202 });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unable to send a verification email.";
+      return Response.json({ error: message }, { status: 503 });
+    }
+  }
+
   const name =
-    (typeof input.name === "string" && input.name.trim() ? input.name.trim() : null) || session?.displayName || email.split("@")[0] || "Reader";
+    (typeof input.name === "string" && input.name.trim() ? input.name.trim() : null) || session.displayName || email.split("@")[0] || "Reader";
   if (!slug || !text || name.length > MAX_NAME_LENGTH || message.length > MAX_COMMENT_LENGTH) {
     return Response.json({ error: "Enter a comment within the allowed length." }, { status: 400 });
   }
 
   try {
-    if (!session) await startReaderSession(email);
-    const comment = await createComment({ slug, postId, name, email, message, parentId });
+    const locale = typeof input.locale === "string" && /^[a-z]{2}(?:-[A-Z]{2})?$/.test(input.locale) ? input.locale : "en";
+    const comment = await createComment({ slug, postId, name, email, locale, message, parentId });
     return Response.json({ comment }, { status: 201 });
   } catch (error) {
     const err = error instanceof Error ? error.message : "Unable to save comment.";

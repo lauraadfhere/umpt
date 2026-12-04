@@ -30,6 +30,7 @@ function Stars({ value, className = "" }: { value: number; className?: string })
 
 export function BookReviews({ bookSlug, bookTitle }: { bookSlug: string; bookTitle: string }) {
   const t = useTranslations("books.reviews");
+  const tVerification = useTranslations("readerVerification");
   const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -97,9 +98,13 @@ export function BookReviews({ bookSlug, bookTitle }: { bookSlug: string; bookTit
       const response = await fetch("/api/book-reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bookSlug, name: name.trim(), email: email.trim(), rating, title: title.trim(), content: content.trim() }),
+        body: JSON.stringify({ bookSlug, locale, name: name.trim(), email: email.trim(), rating, title: title.trim(), content: content.trim() }),
       });
-      const data = (await response.json()) as { error?: string };
+      const data = (await response.json()) as { error?: string; verificationRequired?: boolean };
+      if (response.status === 202 && data.verificationRequired) {
+        setStatus(tVerification("sent"));
+        return;
+      }
       if (!response.ok) throw new Error(data.error || t("saveError"));
       if (!reader && email.trim()) {
         const sessionResponse = await fetch("/api/reader/session");
