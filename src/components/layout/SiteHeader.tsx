@@ -9,6 +9,7 @@ import { SubscribeUpgrade } from "@/components/layout/SubscribeUpgrade";
 import { SignOutButton } from "@/components/admin/SignOutButton";
 import { IconSearch } from "@/components/ui/Icons";
 import type { LogoSettings } from "@/lib/logo-config";
+import type { SocialLinks } from "@/lib/social-config";
 import { NAV, type NavKey } from "@/lib/nav";
 
 function BurgerIcon({ open }: { open: boolean }) {
@@ -45,16 +46,55 @@ function IconChevronDown({ className }: { className?: string }) {
   );
 }
 
+function SocialIcons({ links }: { links?: SocialLinks }) {
+  if (!links?.linkedinUrl && !links?.youtubeUrl) return null;
+  return (
+    <div className="flex items-center gap-2">
+      {links.linkedinUrl ? (
+        <a
+          href={links.linkedinUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="LinkedIn"
+          title="LinkedIn"
+          className="grid size-5 place-items-center text-white/85 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden className="size-4 fill-current">
+            <path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2ZM8.34 18H5.67V9.4h2.67ZM7 8.22a1.55 1.55 0 1 1 .02-3.1A1.55 1.55 0 0 1 7 8.22ZM18.34 18h-2.67v-4.18c0-1-.02-2.28-1.39-2.28-1.39 0-1.6 1.08-1.6 2.2V18h-2.67V9.4h2.56v1.17h.04a2.8 2.8 0 0 1 2.52-1.39c2.7 0 3.2 1.78 3.2 4.1Z" />
+          </svg>
+        </a>
+      ) : null}
+      {links.youtubeUrl ? (
+        <a
+          href={links.youtubeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="YouTube"
+          title="YouTube"
+          className="grid size-5 place-items-center text-white/85 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden className="size-[18px] fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="4" />
+            <path d="m10 9 5 3-5 3z" />
+          </svg>
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
 export function SiteHeader({
   active,
   signedIn = false,
   logo,
+  social,
   hideMobileSectionBar = false,
   readingTitle,
 }: {
   active?: NavKey;
   signedIn?: boolean;
   logo?: LogoSettings;
+  social?: SocialLinks;
   /** Reading pages use a sticky SubNav instead of the gray section strip. */
   hideMobileSectionBar?: boolean;
   /** Desktop-only: when set, scrolling collapses the header to logo + italic title + icons. */
@@ -394,9 +434,12 @@ export function SiteHeader({
                   <IconSearch className="size-4" />
                 </button>
               </form>
-              <Link href="/proceedings" className="text-[12px] hover:underline">
-                {t("search.advanced")}
-              </Link>
+              <div className="flex items-center gap-3">
+                <Link href="/proceedings" className="text-[12px] hover:underline">
+                  {t("search.advanced")}
+                </Link>
+                <SocialIcons links={social} />
+              </div>
             </div>
           </div>
         </>
@@ -444,9 +487,12 @@ export function SiteHeader({
                   <IconSearch className="size-4" />
                 </button>
               </div>
-              <Link href="/proceedings" onClick={() => setMenuOpen(false)} className="mt-3 inline-block text-[13px] hover:underline">
-                {t("search.advanced")}
-              </Link>
+              <div className="mt-3 flex items-center gap-3">
+                <Link href="/proceedings" onClick={() => setMenuOpen(false)} className="text-[13px] hover:underline">
+                  {t("search.advanced")}
+                </Link>
+                <SocialIcons links={social} />
+              </div>
             </form>
             <div className="flex flex-col gap-3 border-t border-white/10 px-4 py-4">{authLinks}</div>
           </div>

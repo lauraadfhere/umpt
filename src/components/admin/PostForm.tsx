@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Link } from "@/i18n/navigation";
 import type { CategoryOption, PostTranslation } from "@/lib/admin-posts";
-import { uploadAdminImage } from "@/lib/client-upload";
+import { uploadAdminImage, uploadAdminVideo } from "@/lib/client-upload";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { Panel } from "@/components/ui/SectionTitle";
 
@@ -102,7 +102,7 @@ export function PostForm({ mode, initial, categories }: { mode: "create" | "edit
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!content.replace(/<[^>]*>/g, "").trim()) {
+    if (!content.replace(/<[^>]*>/g, "").trim() && !/<(?:img|iframe|video)\b/i.test(content)) {
       setError(t("contentRequired"));
       return;
     }
@@ -298,7 +298,15 @@ export function PostForm({ mode, initial, categories }: { mode: "create" | "edit
       </Panel>
 
       <Panel title={t("contentTitle")}>
-        <RichTextEditor id="post-content" label={t("content")} placeholder={t("contentPlaceholder")} value={content} onChange={setContent} />
+        <RichTextEditor
+          id="post-content"
+          label={t("content")}
+          placeholder={t("contentPlaceholder")}
+          value={content}
+          onChange={setContent}
+          smartPaste
+          uploadVideo={uploadAdminVideo}
+        />
       </Panel>
 
       <Panel title={t("translationsTitle")}>
@@ -341,6 +349,8 @@ export function PostForm({ mode, initial, categories }: { mode: "create" | "edit
               placeholder={t("translatePlaceholder")}
               value={translations[language.code].content}
               onChange={(value) => updateTranslation(language.code, "content", value)}
+              smartPaste
+              uploadVideo={uploadAdminVideo}
             />
           </div>
         ))}

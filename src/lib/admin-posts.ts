@@ -284,8 +284,8 @@ export function readPostInput(body: unknown, existingPublishedAt: string | null 
   if (title.length > 200) return { error: "Keep the title under 200 characters." };
 
   const rawContent = typeof raw.content === "string" ? raw.content : "";
-  const { html: content, text } = sanitizeRichText(rawContent);
-  if (!text) return { error: "Post content is required." };
+  const { html: content, text } = sanitizeRichText(rawContent, { preserveStyles: true });
+  if (!text && !/<(?:img|iframe|video)\b/i.test(content)) return { error: "Post content is required." };
 
   const slugInput = typeof raw.slug === "string" ? raw.slug.trim() : "";
   const status = raw.status === "draft" ? "draft" : "published";
@@ -320,9 +320,9 @@ export function readPostInput(body: unknown, existingPublishedAt: string | null 
       const entryTitle = typeof entry.title === "string" ? entry.title.trim() : "";
       const entryExcerpt = typeof entry.excerpt === "string" ? entry.excerpt.trim() : "";
       const rawEntryContent = typeof entry.content === "string" ? entry.content : "";
-      const { html: entryContent, text: entryText } = sanitizeRichText(rawEntryContent);
+      const { html: entryContent, text: entryText } = sanitizeRichText(rawEntryContent, { preserveStyles: true });
       if (entryTitle.length > 200) return { error: `Keep the ${code} title under 200 characters.` };
-      if (!entryTitle && !entryText) continue;
+      if (!entryTitle && !entryText && !/<(?:img|iframe|video)\b/i.test(entryContent)) continue;
       translations[code] = { title: entryTitle, excerpt: entryExcerpt, content: entryContent };
     }
   }

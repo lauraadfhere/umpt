@@ -22,7 +22,8 @@ Add these as **Secrets** (encrypted), copying values from your local `.env.local
 | `PARSE_SERVER_URL` | Yes |
 | `PARSE_APP_ID` | Yes |
 | `PARSE_REST_KEY` | Yes |
-| `PARSE_MASTER_KEY` | Yes (uploads / admin writes) |
+| `PARSE_MASTER_KEY` | Yes (uploads, admin writes, backups / restore) |
+| `BACKUP_ENCRYPTION_KEY` | Yes (backup settings and encrypted archives) |
 | `ADMIN_EMAIL` | Yes |
 | `ADMIN_PASSWORD` | Yes |
 | `ADMIN_SESSION_SECRET` | Yes |
@@ -32,6 +33,8 @@ Add these as **Secrets** (encrypted), copying values from your local `.env.local
 Optional: `PARSE_QUERY_TIMEOUT_MS`, `READER_SESSION_SECRET`.
 
 Production also sets `NODE_ENV=production` automatically on Workers.
+
+Generate a random `BACKUP_ENCRYPTION_KEY` of at least 32 characters and keep a separate secure copy; losing it makes saved provider credentials and backup archives unreadable. Set it as a Worker secret with `npx wrangler secret put BACKUP_ENCRYPTION_KEY`. Configure Google Drive OAuth credentials or an S3-compatible endpoint in **Dashboard → Settings → Backups**. Provider credentials are encrypted before storage in Parse.
 
 ## Local deploy
 

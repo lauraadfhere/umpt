@@ -1,5 +1,6 @@
 import { isAdmin } from "@/lib/admin-auth";
 import { getLogoSettings } from "@/lib/logo";
+import { getSocialLinks } from "@/lib/social-links";
 import type { NavKey } from "@/lib/nav";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SubNav, type SubNavItem, type SubNavVariant } from "@/components/layout/SubNav";
@@ -41,9 +42,10 @@ export async function PageShell({
   readingStickyTitle,
   children,
 }: Props) {
-  const [signedIn, logo, heroContext] = await Promise.all([
+  const [signedIn, logo, social, heroContext] = await Promise.all([
     isAdmin(),
     getLogoSettings(),
+    getSocialLinks(),
     hero && applyHeroContext ? getHeroContextSettings() : Promise.resolve(null),
   ]);
 
@@ -53,6 +55,7 @@ export async function PageShell({
         active={active}
         signedIn={signedIn}
         logo={logo}
+        social={social}
         hideMobileSectionBar={Boolean(subNav || subNavSlot)}
         readingTitle={readingStickyTitle}
       />

@@ -3,6 +3,12 @@
 const MAX_EDGE = 1920;
 const JPEG_QUALITY = 0.86;
 const SKIP_BYTES = 450_000;
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+const VIDEO_TYPES: Record<string, string> = {
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+  "video/quicktime": "mov",
+};
 
 function canResize(type: string) {
   return type === "image/jpeg" || type === "image/png" || type === "image/webp";
@@ -71,6 +77,24 @@ export async function uploadAdminImage(file: File): Promise<string> {
   });
   const data = (await response.json().catch(() => ({}))) as { url?: string; error?: string };
   if (!response.ok || !data.url) throw new Error(data.error || "Upload failed.");
+  return data.url;
+}
+
+export async function uploadAdminVideo(file: File): Promise<string> {
+  const extension = file.name.toLowerCase().split(".").pop();
+  const typeByExtension: Record<string, string> = { mov: "video/quicktime", webm: "video/webm", mp4: "video/mp4" };
+  const contentType = VIDEO_TYPES[file.type] ? file.type : typeByExtension[extension ?? ""] ?? "";
+  if (!VIDEO_TYPES[contentType]) throw new Error("Choose an MP4, WebM or MOV video.");
+  if (file.size === 0) throw new Error("The video file is empty.");
+  if (file.size > MAX_VIDEO_BYTES) throw new Error("Keep the video under 50 MB.");
+
+  const response = await fetch("/api/admin/uploads", {
+    method: "POST",
+    headers: { "Content-Type": contentType },
+    body: file,
+  });
+  const data = (await response.json().catch(() => ({}))) as { url?: string; error?: string };
+  if (!response.ok || !data.url) throw new Error(data.error || "Video upload failed.");
   return data.url;
 }
 

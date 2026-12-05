@@ -4,8 +4,9 @@ import { isAdmin, isSameOriginRequest } from "@/lib/admin-auth";
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
-const MAX_BYTES = 5 * 1024 * 1024;
-const EXTENSIONS: Record<string, string> = {
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+const IMAGE_EXTENSIONS: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
@@ -13,6 +14,11 @@ const EXTENSIONS: Record<string, string> = {
   "image/svg+xml": "svg",
   "image/x-icon": "ico",
   "image/vnd.microsoft.icon": "ico",
+};
+const VIDEO_EXTENSIONS: Record<string, string> = {
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+  "video/quicktime": "mov",
 };
 
 function parseContentLength(value: string | null) {
@@ -26,12 +32,15 @@ export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) return Response.json({ error: "Invalid origin." }, { status: 403 });
 
   const type = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-  const extension = EXTENSIONS[type];
-  if (!extension) return Response.json({ error: "Upload a JPG, PNG, WebP, GIF, SVG or ICO image." }, { status: 400 });
+  const extension = IMAGE_EXTENSIONS[type] ?? VIDEO_EXTENSIONS[type];
+  if (!extension) return Response.json({ error: "Upload a JPG, PNG, WebP, GIF, SVG or ICO image, or an MP4, WebM or MOV video." }, { status: 400 });
+  const isVideo = Boolean(VIDEO_EXTENSIONS[type]);
+  const maxBytes = isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
+  const maxLabel = isVideo ? "50 MB" : "5 MB";
 
   const length = parseContentLength(request.headers.get("content-length"));
   if (length === 0) return Response.json({ error: "The file is empty." }, { status: 400 });
-  if (length !== null && length > MAX_BYTES) return Response.json({ error: "Keep the image under 5 MB." }, { status: 413 });
+  if (length !== null && length > maxBytes) return Response.json({ error: `Keep the ${isVideo ? "video" : "image"} under ${maxLabel}.` }, { status: 413 });
 
   const name = `umpt-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${extension}`;
 
@@ -43,7 +52,7 @@ export async function POST(request: Request) {
 
     const bytes = await request.arrayBuffer();
     if (bytes.byteLength === 0) return Response.json({ error: "The file is empty." }, { status: 400 });
-    if (bytes.byteLength > MAX_BYTES) return Response.json({ error: "Keep the image under 5 MB." }, { status: 413 });
+    if (bytes.byteLength > maxBytes) return Response.json({ error: `Keep the ${isVideo ? "video" : "image"} under ${maxLabel}.` }, { status: 413 });
     const url = await uploadParseFile(name, type, bytes);
     return Response.json({ url }, { status: 201 });
   } catch (error) {

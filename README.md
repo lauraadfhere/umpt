@@ -39,8 +39,9 @@ Open http://localhost:3000. You are redirected to `/en`.
 | Variable | Purpose |
 |---|---|
 | `PARSE_SERVER_URL`, `PARSE_APP_ID`, `PARSE_REST_KEY` | Read catalog data |
-| `PARSE_MASTER_KEY` | Uploads (Parse Files) |
+| `PARSE_MASTER_KEY` | Uploads (Parse Files), admin writes and backup/restore |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` | Dashboard sign-in |
+| `BACKUP_ENCRYPTION_KEY` | Encrypt backup archives and saved provider credentials |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Feedback tab and footer contact links (placeholder address until set) |
 | `NEXT_PUBLIC_SITE_URL` | Optional public origin for RSS links |
 
@@ -70,7 +71,7 @@ Books read from the Parse `Book` class and proceedings from `Proceeding` (`acron
 This app targets **[@opennextjs/cloudflare](https://opennext.js.org/cloudflare)** with `nodejs_compat` (see `wrangler.jsonc`).
 
 1. Copy `.dev.vars.example` → `.dev.vars` and set `NEXTJS_ENV=development` for local Wrangler preview.
-2. In the Cloudflare dashboard, add **production** secrets mirroring `.env.local` (`PARSE_*`, `ADMIN_*`, etc.).
+2. In the Cloudflare dashboard, add **production** secrets mirroring `.env.local` (`PARSE_*`, `ADMIN_*`, `BACKUP_ENCRYPTION_KEY`, etc.). Keep a secure copy of the backup key; encrypted archives cannot be opened without it.
 3. Install deps and build:
 
 ```bash

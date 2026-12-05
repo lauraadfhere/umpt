@@ -14,7 +14,7 @@ export const INTRO_ID = "introduction";
 export const BODY_ID = "full-text";
 
 const HEADINGS: RichTag[] = ["h1", "h2", "h3", "h4"];
-const BLOCK_TAGS = new Set<RichTag>(["p", "div", "ul", "ol", "blockquote", "h1", "h2", "h3", "h4", "pre", "hr", "figure", "table", "iframe"]);
+const BLOCK_TAGS = new Set<RichTag>(["p", "div", "ul", "ol", "blockquote", "h1", "h2", "h3", "h4", "pre", "hr", "figure", "table", "iframe", "video"]);
 
 const element = (tag: RichTag, children: RichNode[], extra: Partial<RichElement> = {}): RichElement => ({ type: "element", tag, children, ...extra });
 const text = (value: string): RichNode => ({ type: "text", value });

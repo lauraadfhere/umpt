@@ -24,7 +24,7 @@ function tableSections(node: RichElement, context: Context) {
     else if (child.tag === "thead" || child.tag === "tbody") {
       flush();
       const Group = child.tag;
-      groups.push(<Group key={groups.length}>{elementsOf(child.children, ["tr"]).map((row, index) => renderRow(row, index, context))}</Group>);
+      groups.push(<Group key={groups.length} style={child.style}>{elementsOf(child.children, ["tr"]).map((row, index) => renderRow(row, index, context))}</Group>);
     }
   }
   flush();
@@ -33,14 +33,14 @@ function tableSections(node: RichElement, context: Context) {
 
 function renderRow(row: RichElement, key: number, context: Context) {
   return (
-    <tr key={key}>
+    <tr key={key} style={row.style}>
       {elementsOf(row.children, ["th", "td"]).map((cell, index) =>
         cell.tag === "th" ? (
-          <th key={index} className="border border-rule bg-panel-head px-3 py-2 text-start font-semibold">
+          <th key={index} style={cell.style} className="border border-rule bg-panel-head px-3 py-2 text-start font-semibold">
             {renderNodes(cell.children, context)}
           </th>
         ) : (
-          <td key={index} className="border border-rule px-3 py-2 align-top [&>p:first-child]:mt-0">
+          <td key={index} style={cell.style} className="border border-rule px-3 py-2 align-top [&>p:first-child]:mt-0">
             {renderNodes(cell.children, context)}
           </td>
         ),
@@ -59,23 +59,23 @@ function renderNode(node: RichNode, key: number, context: Context): React.ReactN
 
   switch (node.tag) {
     case "p":
-      return hasText(node) ? <p key={key} className="mt-2.5 first:mt-0">{children()}</p> : null;
+      return hasText(node) ? <p key={key} style={node.style} className="mt-2.5 first:mt-0">{children()}</p> : null;
     case "h1":
     case "h2":
     case "h3":
-      return hasText(node) ? <h3 key={key} className="mt-5 text-[18px] leading-tight font-semibold text-text">{children()}</h3> : null;
+      return hasText(node) ? <h3 key={key} style={node.style} className="mt-5 text-[18px] leading-tight font-semibold text-text">{children()}</h3> : null;
     case "h4":
-      return hasText(node) ? <h4 key={key} className="mt-4 text-[16px] leading-tight font-semibold text-text">{children()}</h4> : null;
+      return hasText(node) ? <h4 key={key} style={node.style} className="mt-4 text-[16px] leading-tight font-semibold text-text">{children()}</h4> : null;
     case "ul":
     case "ol": {
       const List = node.tag;
       const items = node.children.filter((child) => !isBlankText(child));
       if (!items.length) return null;
       return (
-        <List key={key} className={`mt-2.5 space-y-0.5 ps-7 [li>&]:mt-1 ${node.tag === "ol" ? "list-decimal" : "list-disc"}`}>
+        <List key={key} style={node.style} className={`mt-2.5 space-y-0.5 ps-7 [li>&]:mt-1 ${node.tag === "ol" ? "list-decimal" : "list-disc"}`}>
           {items.map((item, index) =>
             item.type === "element" && item.tag === "li" ? (
-              <li key={index} className="ps-1 [&>p:first-child]:mt-0">{renderNodes(item.children, context)}</li>
+              <li key={index} style={item.style} className="ps-1 [&>p:first-child]:mt-0">{renderNodes(item.children, context)}</li>
             ) : (
               <li key={index} className="ps-1">{renderNode(item, 0, context)}</li>
             ),
@@ -87,50 +87,50 @@ function renderNode(node: RichNode, key: number, context: Context): React.ReactN
       return <div key={key} className="mt-2.5">{children()}</div>;
     case "blockquote":
       return (
-        <blockquote key={key} className="mt-4 border-s-4 border-accent bg-panel px-4 py-3 italic [&>p:first-child]:mt-0">
+        <blockquote key={key} style={node.style} className="mt-4 border-s-4 border-accent bg-panel px-4 py-3 italic [&>p:first-child]:mt-0">
           {children()}
         </blockquote>
       );
     case "pre":
       return (
-        <pre key={key} dir="ltr" className="mt-3 overflow-x-auto border border-rule bg-[#f7f7f7] p-3 text-start font-mono text-[13px] leading-[1.55] text-text">
+        <pre key={key} dir="ltr" style={node.style} className="mt-3 overflow-x-auto border border-rule bg-[#f7f7f7] p-3 text-start font-mono text-[13px] leading-[1.55] text-text">
           {renderNodes(node.children, { ...context, inPre: true })}
         </pre>
       );
     case "code":
       return context.inPre ? (
-        <code key={key}>{children()}</code>
+        <code key={key} style={node.style}>{children()}</code>
       ) : (
-        <code key={key} dir="ltr" className="bg-panel px-1 py-0.5 font-mono text-[0.88em]">{children()}</code>
+        <code key={key} dir="ltr" style={node.style} className="bg-panel px-1 py-0.5 font-mono text-[0.88em]">{children()}</code>
       );
     case "hr":
-      return <hr key={key} className="my-5 border-rule" />;
+      return <hr key={key} style={node.style} className="my-5 border-rule" />;
     case "br":
       return <br key={key} />;
     case "strong":
-      return <strong key={key} className="font-semibold">{children()}</strong>;
+      return <strong key={key} style={node.style} className="font-semibold">{children()}</strong>;
     case "em":
-      return <em key={key}>{children()}</em>;
+      return <em key={key} style={node.style}>{children()}</em>;
     case "u":
-      return <u key={key} className="underline-offset-2">{children()}</u>;
+      return <u key={key} style={node.style} className="underline-offset-2">{children()}</u>;
     case "a": {
       const external = /^https?:/i.test(node.href ?? "");
       return (
-        <a key={key} href={node.href} rel={external ? "noopener noreferrer" : undefined} className="text-link underline underline-offset-2 hover:text-link-hover">
+        <a key={key} href={node.href} style={node.style} rel={external ? "noopener noreferrer" : undefined} className="text-link underline underline-offset-2 hover:text-link-hover">
           {children()}
         </a>
       );
     }
     case "img":
-      return <img key={key} src={node.src} alt={node.alt ?? ""} loading="lazy" decoding="async" className="mt-4 inline-block h-auto max-w-full" />;
+      return <img key={key} src={node.src} alt={node.alt ?? ""} style={node.style} loading="lazy" decoding="async" className="mt-4 inline-block h-auto max-w-full" />;
     case "figure":
-      return <figure key={key} className="mt-4 [&>img]:mt-0">{children()}</figure>;
+      return <figure key={key} style={node.style} className="mt-4 [&>img]:mt-0">{children()}</figure>;
     case "figcaption":
-      return <figcaption key={key} className="mt-2 text-[13px] leading-normal italic text-muted">{children()}</figcaption>;
+      return <figcaption key={key} style={node.style} className="mt-2 text-[13px] leading-normal italic text-muted">{children()}</figcaption>;
     case "table":
       return (
         <div key={key} className="mt-4 overflow-x-auto">
-          <table className="w-full border-collapse text-[14px] leading-[1.55]">{tableSections(node, context)}</table>
+          <table style={node.style} className="w-full border-collapse text-[14px] leading-[1.55]">{tableSections(node, context)}</table>
         </div>
       );
     case "iframe":
@@ -147,10 +147,14 @@ function renderNode(node: RichNode, key: number, context: Context): React.ReactN
           />
         </div>
       );
+    case "video":
+      return (
+        <video key={key} src={node.src} controls preload="metadata" style={node.style} className="mt-4 h-auto max-w-full" />
+      );
     case "div":
-      return <div key={key}>{children()}</div>;
+      return <div key={key} style={node.style}>{children()}</div>;
     case "span":
-      return <span key={key}>{children()}</span>;
+      return <span key={key} style={node.style}>{children()}</span>;
     default:
       // Table parts that turn up outside a table keep their text.
       return <span key={key}>{children()}</span>;

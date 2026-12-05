@@ -10,6 +10,8 @@ export type DashboardTab =
   | "contacts"
   | "subscribers"
   | "profile"
+  | "social"
+  | "backups"
   | "logo"
   | "favicon"
   | "home"
@@ -28,6 +30,8 @@ export const DASHBOARD_TAB_PATHS: Record<DashboardTab, string> = {
   contacts: "/dashboard/contacts",
   subscribers: "/dashboard/subscribers",
   profile: "/dashboard/profile",
+  social: "/dashboard/social",
+  backups: "/dashboard/backups",
   logo: "/dashboard/logo",
   favicon: "/dashboard/favicon",
   home: "/dashboard/home",
@@ -44,7 +48,7 @@ export const DASHBOARD_PRIMARY_TABS: DashboardTab[] = ["overview", "posts", "boo
 
 export const DASHBOARD_INBOX_TABS: DashboardTab[] = ["comments", "questions", "reviews", "contacts", "subscribers"];
 
-export const DASHBOARD_SETTINGS_TABS: DashboardTab[] = ["profile", "logo", "favicon", "home", "heroContext", "uploads"];
+export const DASHBOARD_SETTINGS_TABS: DashboardTab[] = ["profile", "social", "backups", "logo", "favicon", "home", "heroContext", "uploads"];
 
 export function isDashboardSettingsTab(tab: DashboardTab): boolean {
   return DASHBOARD_SETTINGS_TABS.includes(tab);
