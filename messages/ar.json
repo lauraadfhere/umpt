@@ -134,7 +134,9 @@
   "authorProfile": {
     "title": "منشورات {name}",
     "metaDescription": "اقرأ منشورات {name} على Buriet.",
-    "worksTitle": "المنشورات المنشورة"
+    "worksTitle": "المنشورات المنشورة",
+    "linkedin": "ملف LinkedIn",
+    "youtube": "قناة YouTube"
   },
   "readerVerification": {
     "sent": "إذا أمكن إرسال رابط جديد فسيصلك قريبًا. افتحه ثم عد إلى هنا وأرسل مساهمتك مجددًا.",
@@ -775,6 +777,9 @@
       "displayName": "الاسم المعروض",
       "affiliation": "الانتماء",
       "website": "الموقع",
+      "linkedin": "رابط ملف LinkedIn",
+      "youtube": "رابط قناة YouTube",
+      "socialHint": "اختياري. استخدم روابط آمنة لملفك على LinkedIn أو YouTube لتظهر في صفحة المؤلف العامة.",
       "bio": "نبذة",
       "avatarTitle": "الصورة",
       "avatarHint": "ارفع صورة مربعة. تتحدث في كل مكان يظهر فيه اسمك.",

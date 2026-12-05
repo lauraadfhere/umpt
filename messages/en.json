@@ -134,7 +134,9 @@
   "authorProfile": {
     "title": "{name} — author",
     "metaDescription": "Read posts by {name} on Buriet.",
-    "worksTitle": "Published posts"
+    "worksTitle": "Published posts",
+    "linkedin": "LinkedIn profile",
+    "youtube": "YouTube channel"
   },
   "readerVerification": {
     "sent": "If a new link can be sent, it is on its way. Open it, then return here and submit again.",
@@ -804,6 +806,9 @@
       "displayName": "Display name",
       "affiliation": "Affiliation",
       "website": "Website",
+      "linkedin": "LinkedIn profile URL",
+      "youtube": "YouTube channel URL",
+      "socialHint": "Optional. Use secure LinkedIn or YouTube profile links. They appear on your public author page.",
       "bio": "Bio",
       "avatarTitle": "Avatar",
       "avatarHint": "Upload a square photo. It updates everywhere your author name is shown.",

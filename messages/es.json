@@ -134,7 +134,9 @@
   "authorProfile": {
     "title": "Publicaciones de {name}",
     "metaDescription": "Lee las publicaciones de {name} en Buriet.",
-    "worksTitle": "Publicaciones"
+    "worksTitle": "Publicaciones",
+    "linkedin": "Perfil de LinkedIn",
+    "youtube": "Canal de YouTube"
   },
   "readerVerification": {
     "sent": "Si se puede enviar un nuevo enlace, está en camino. Ábrelo y vuelve aquí para enviar tu aportación.",
@@ -775,6 +777,9 @@
       "displayName": "Nombre visible",
       "affiliation": "Afiliación",
       "website": "Sitio web",
+      "linkedin": "URL del perfil de LinkedIn",
+      "youtube": "URL del canal de YouTube",
+      "socialHint": "Opcional. Usa enlaces seguros a LinkedIn o YouTube. Aparecerán en tu página pública de autor.",
       "bio": "Biografía",
       "avatarTitle": "Avatar",
       "avatarHint": "Suba una foto cuadrada. Se actualiza donde aparezca su nombre de autor.",

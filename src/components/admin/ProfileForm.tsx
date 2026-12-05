@@ -114,6 +114,19 @@ export function ProfileForm({ initial }: { initial: ProfileSettings }) {
             </label>
             <input id="profile-website" value={settings.website} onChange={(event) => update("website", event.target.value)} className={inputClass} />
           </div>
+          <div>
+            <label htmlFor="profile-linkedin" className={labelClass}>
+              {t("linkedin")}
+            </label>
+            <input id="profile-linkedin" type="url" inputMode="url" maxLength={500} placeholder="https://www.linkedin.com/in/…" value={settings.linkedinUrl} onChange={(event) => update("linkedinUrl", event.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="profile-youtube" className={labelClass}>
+              {t("youtube")}
+            </label>
+            <input id="profile-youtube" type="url" inputMode="url" maxLength={500} placeholder="https://www.youtube.com/@…" value={settings.youtubeUrl} onChange={(event) => update("youtubeUrl", event.target.value)} className={inputClass} />
+          </div>
+          <p className="text-[12px] text-muted sm:col-span-2">{t("socialHint")}</p>
           <div className="sm:col-span-2">
             <label htmlFor="profile-bio" className={labelClass}>
               {t("bio")}

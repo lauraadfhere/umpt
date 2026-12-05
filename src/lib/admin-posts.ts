@@ -242,12 +242,6 @@ export async function getAdminPostById(id: string): Promise<AdminPost | null> {
   return null;
 }
 
-async function categoryPointer(name: string) {
-  const rows = await query("Category", new URLSearchParams({ where: JSON.stringify({ $or: [{ name }, { slug: name }] }), limit: "1" }));
-  const match = rows[0];
-  return match ? { __type: "Pointer", className: "Category", objectId: match.objectId } : null;
-}
-
 async function postFields(input: PostInput) {
   const fields: Record<string, unknown> = {
     title: input.title,
@@ -266,9 +260,7 @@ async function postFields(input: PostInput) {
   if (input.locale) fields.locale = input.locale;
   if (input.publishedAt) fields.publishedAt = { __type: "Date", iso: input.publishedAt };
   if (input.category) {
-    const pointer = await categoryPointer(input.category);
-    if (pointer) fields.category = pointer;
-    else fields.category = input.category;
+    fields.category = input.category;
   } else {
     fields.category = null;
   }

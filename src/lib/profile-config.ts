@@ -6,6 +6,8 @@ export type ProfileSettings = {
   bio: string;
   avatarUrl: string;
   website: string;
+  linkedinUrl: string;
+  youtubeUrl: string;
   subjects: string[];
 };
 
@@ -15,6 +17,8 @@ export const DEFAULT_PROFILE_SETTINGS: ProfileSettings = {
   bio: "",
   avatarUrl: "",
   website: "",
+  linkedinUrl: "",
+  youtubeUrl: "",
   subjects: [],
 };
 
@@ -41,6 +45,10 @@ export function normaliseProfileSettings(input: Partial<Record<keyof ProfileSett
   if (!isSafeUrl(avatarUrl) || !isSafeUrl(website)) {
     return { error: "Avatar and website must be a site path or an http(s) link." };
   }
+  const linkedinUrl = socialProfileUrl(input.linkedinUrl, "LinkedIn");
+  if ("error" in linkedinUrl) return linkedinUrl;
+  const youtubeUrl = socialProfileUrl(input.youtubeUrl, "YouTube");
+  if ("error" in youtubeUrl) return youtubeUrl;
 
   const subjects = Array.isArray(input.subjects)
     ? [...new Set(input.subjects.map((item) => String(item).trim().toLowerCase()).filter(Boolean))].slice(0, 12)
@@ -57,8 +65,30 @@ export function normaliseProfileSettings(input: Partial<Record<keyof ProfileSett
     bio: pickText(input.bio, "", 800),
     avatarUrl,
     website,
+    linkedinUrl: linkedinUrl.url,
+    youtubeUrl: youtubeUrl.url,
     subjects,
   };
+}
+
+function socialProfileUrl(value: unknown, service: "LinkedIn" | "YouTube"): { url: string } | { error: string } {
+  if (value === undefined || value === null) return { url: "" };
+  if (typeof value !== "string") return { error: `Enter a valid ${service} URL.` };
+  const raw = value.trim();
+  if (!raw) return { url: "" };
+  if (raw.length > 500) return { error: `Keep the ${service} URL under 500 characters.` };
+  try {
+    const url = new URL(raw);
+    const host = url.hostname.toLowerCase();
+    const validHost =
+      service === "LinkedIn"
+        ? host === "linkedin.com" || host === "www.linkedin.com"
+        : host === "youtube.com" || host === "www.youtube.com" || host === "m.youtube.com" || host === "youtu.be";
+    if (url.protocol !== "https:" || !validHost || url.username || url.password) return { error: `Enter a secure ${service} URL.` };
+    return { url: url.toString() };
+  } catch {
+    return { error: `Enter a valid ${service} URL.` };
+  }
 }
 
 export function namesMatch(a: string, b: string) {
