@@ -92,3 +92,24 @@ export async function deleteSubscriber(id: string): Promise<void> {
     throw new Error(body.error || `Parse returned ${response.status}.`);
   }
 }
+
+export async function unsubscribeSubscriber(email: string): Promise<void> {
+  const { url } = config();
+  const parameters = new URLSearchParams({ where: JSON.stringify({ email }), limit: "1" });
+  const lookup = await fetch(`${url}/classes/${CLASS}?${parameters}`, { headers: writeHeaders(), cache: "no-store" });
+  const body = (await lookup.json().catch(() => ({}))) as { results?: ParseRecord[]; error?: string };
+  if (!lookup.ok) throw new Error(body.error || `Parse returned ${lookup.status}.`);
+  const record = body.results?.[0];
+  if (!record) return;
+  if (textValue(record.status).toLowerCase() === "unsubscribed") return;
+  const response = await fetch(`${url}/classes/${CLASS}/${record.objectId}`, {
+    method: "PUT",
+    headers: writeHeaders(),
+    body: JSON.stringify({ status: "unsubscribed" }),
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    const result = (await response.json().catch(() => ({}))) as { error?: string };
+    throw new Error(result.error || `Parse returned ${response.status}.`);
+  }
+}

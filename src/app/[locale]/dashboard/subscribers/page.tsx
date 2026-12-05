@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getSubscribers } from "@/lib/subscribers";
-import { formatDate } from "@/lib/format";
+import { getBooks } from "@/lib/catalog";
 import { CopySubscriberEmails } from "@/components/admin/CopySubscriberEmails";
-import { DeleteSubscriberButton } from "@/components/admin/DeleteSubscriberButton";
+import { SubscriberCampaign } from "@/components/admin/SubscriberCampaign";
 import { DashboardShell } from "@/components/admin/DashboardShell";
 import { Panel } from "@/components/ui/SectionTitle";
 
@@ -23,14 +23,15 @@ export default async function DashboardSubscribersPage({ params }: Props) {
   const t = await getTranslations("dashboard.subscribers");
 
   let subscribers: Awaited<ReturnType<typeof getSubscribers>> = [];
+  let books: Awaited<ReturnType<typeof getBooks>>["books"] = [];
   let error = "";
   try {
-    subscribers = await getSubscribers();
+    [subscribers, { books }] = await Promise.all([getSubscribers(), getBooks()]);
   } catch (caught) {
     error = caught instanceof Error ? caught.message : t("loadError");
   }
 
-  const active = subscribers.filter((row) => row.status !== "removed");
+  const active = subscribers.filter((row) => row.status.toLowerCase() === "active");
   const emails = active.map((row) => row.email).filter(Boolean);
 
   return (
@@ -47,40 +48,11 @@ export default async function DashboardSubscribersPage({ params }: Props) {
       )}
 
       <Panel title={t("listTitle")}>
-        {subscribers.length === 0 ? (
-          <p className="text-[14px] text-muted">{error ? t("loadError") : t("empty")}</p>
-        ) : (
-          <div className="overflow-x-auto bg-white">
-            <table className="w-full text-start text-[14px]">
-              <thead>
-                <tr className="border-b-2 border-text text-[13px] text-muted">
-                  <th className="px-3 py-2.5 text-start font-semibold">{t("email")}</th>
-                  <th className="px-3 py-2.5 text-start font-semibold">{t("locale")}</th>
-                  <th className="px-3 py-2.5 text-start font-semibold">{t("source")}</th>
-                  <th className="px-3 py-2.5 text-start font-semibold">{t("subscribed")}</th>
-                  <th className="px-3 py-2.5 text-start font-semibold">{t("actions")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {subscribers.map((subscriber) => (
-                  <tr key={subscriber.id} className="border-b border-[#eeeeee] align-top">
-                    <td className="px-3 py-3 font-medium text-text">
-                      <a href={`mailto:${subscriber.email}`} className="text-link hover:underline">
-                        {subscriber.email}
-                      </a>
-                    </td>
-                    <td className="px-3 py-3 text-muted">{subscriber.locale?.toUpperCase() || "—"}</td>
-                    <td className="px-3 py-3 text-muted">{subscriber.source}</td>
-                    <td className="px-3 py-3 text-muted">{formatDate(subscriber.createdAt, locale) || "—"}</td>
-                    <td className="px-3 py-3">
-                      <DeleteSubscriberButton id={subscriber.id} email={subscriber.email} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <SubscriberCampaign
+          subscribers={subscribers.filter((subscriber) => subscriber.status.toLowerCase() !== "removed")}
+          books={books.map(({ slug, title }) => ({ slug, title }))}
+          locale={locale}
+        />
       </Panel>
     </DashboardShell>
   );

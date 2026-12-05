@@ -1,4 +1,5 @@
 import { getLogoSettings } from "@/lib/logo";
+import { PRODUCTION_SITE_URL } from "@/lib/seo";
 
 export function escapeEmailHtml(value: string) {
   return value.replace(/[&<>"']/g, (character) => {
@@ -14,7 +15,9 @@ export function escapeEmailHtml(value: string) {
 }
 
 export function getPublicSiteUrl() {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://buriet.co.uk";
+  const configured = process.env.NODE_ENV === "production"
+    ? PRODUCTION_SITE_URL
+    : process.env.NEXT_PUBLIC_SITE_URL?.trim() || PRODUCTION_SITE_URL;
   try {
     const url = new URL(configured);
     if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Unsupported site URL protocol.");

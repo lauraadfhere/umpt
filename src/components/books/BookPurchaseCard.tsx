@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { IconArrowRight } from "@/components/ui/Icons";
 
-export function BookPurchaseCard({ buyUrl, price, format }: { buyUrl: string; price: string; format: string }) {
+export function BookPurchaseCard({ buyUrl, koboUrl, price, format }: { buyUrl: string; koboUrl: string; price: string; format: string }) {
   const t = useTranslations("books.detail");
 
   return (
@@ -26,9 +26,21 @@ export function BookPurchaseCard({ buyUrl, price, format }: { buyUrl: string; pr
             {t("buyNow")}
             <IconArrowRight className="h-3 w-7 rtl:rotate-180" />
           </a>
-        ) : (
+        ) : !koboUrl ? (
           <p className="mt-4 text-[13px] text-muted">{t("noBuyLink")}</p>
-        )}
+        ) : null}
+        {koboUrl ? (
+          <a
+            href={koboUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t("buyOnKobo")}
+            className={`${buyUrl ? "mt-2" : "mt-4"} flex w-full items-center justify-center gap-2 border border-rule bg-panel px-4 py-2.5 text-[14px] font-semibold text-text hover:border-link hover:text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link`}
+          >
+            {t("buyOnKobo")}
+            <IconArrowRight className="h-3 w-7 rtl:rotate-180" />
+          </a>
+        ) : null}
         <p className="mt-3 text-[12px] leading-snug text-muted">{t("purchaseDisclaimer")}</p>
       </div>
     </aside>

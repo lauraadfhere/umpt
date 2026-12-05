@@ -1,4 +1,5 @@
-import { brandedEmail, escapeEmailHtml } from "@/lib/branded-email";
+import { brandedEmail, escapeEmailHtml, getPublicSiteUrl } from "@/lib/branded-email";
+import type { Book } from "@/lib/catalog";
 
 type EmailLocale = "en" | "fr" | "es" | "ar";
 
@@ -84,8 +85,87 @@ const COPY = {
   },
 } as const;
 
+const BOOK_ANNOUNCEMENT_COPY = {
+  en: {
+    subject: "New book from Buriet: {title}",
+    heading: "A new book to explore",
+    intro: "We’ve added a new title to the Buriet book collection.",
+    by: "By {authors}",
+    action: "Explore the book",
+    unsubscribe: "You’re receiving this because you subscribed to Buriet updates. Unsubscribe from book announcements.",
+  },
+  fr: {
+    subject: "Nouveau livre chez Buriet : {title}",
+    heading: "Un nouveau livre à découvrir",
+    intro: "Un nouveau titre vient de rejoindre la collection de livres Buriet.",
+    by: "Par {authors}",
+    action: "Découvrir le livre",
+    unsubscribe: "Vous recevez cet e-mail car vous êtes abonné aux actualités Buriet. Se désabonner des annonces de livres.",
+  },
+  es: {
+    subject: "Nuevo libro de Buriet: {title}",
+    heading: "Un nuevo libro para descubrir",
+    intro: "Hemos añadido un nuevo título a la colección de libros de Buriet.",
+    by: "Por {authors}",
+    action: "Ver el libro",
+    unsubscribe: "Recibes este correo porque te suscribiste a las novedades de Buriet. Cancelar las novedades de libros.",
+  },
+  ar: {
+    subject: "كتاب جديد من Buriet: {title}",
+    heading: "كتاب جديد بانتظار اكتشافك",
+    intro: "أضفنا عنواناً جديداً إلى مجموعة كتب Buriet.",
+    by: "بقلم {authors}",
+    action: "اكتشف الكتاب",
+    unsubscribe: "تصلك هذه الرسالة لأنك اشتركت في تحديثات Buriet. إلغاء الاشتراك في إعلانات الكتب.",
+  },
+} as const;
+
 function interpolate(template: string, values: Record<string, string>) {
   return template.replace(/\{(\w+)\}/g, (_match, key: string) => values[key] ?? "");
+}
+
+export async function bookAnnouncementEmail(
+  locale: string | null | undefined,
+  book: Pick<Book, "slug" | "title" | "authors" | "excerpt" | "description" | "cover">,
+  unsubscribeUrl: string,
+) {
+  const language = emailLocale(locale);
+  const copy = BOOK_ANNOUNCEMENT_COPY[language];
+  const title = book.title.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 180);
+  const authors = book.authors.join(", ") || "Buriet";
+  const description = (book.description || book.excerpt).trim().slice(0, 1_200);
+  const siteUrl = getPublicSiteUrl();
+  const bookUrl = `${siteUrl}/${language}/books/${encodeURIComponent(book.slug)}`;
+  let coverUrl = "";
+  if (book.cover) {
+    try {
+      const parsed = new URL(book.cover, siteUrl);
+      if (parsed.protocol === "https:") coverUrl = parsed.toString();
+    } catch {
+      coverUrl = "";
+    }
+  }
+  const subject = interpolate(copy.subject, { title });
+  const safeBookUrl = escapeEmailHtml(bookUrl);
+  const safeUnsubscribeUrl = escapeEmailHtml(unsubscribeUrl);
+  const image = coverUrl
+    ? `<p style="margin:22px 0;text-align:center"><a href="${safeBookUrl}"><img src="${escapeEmailHtml(coverUrl)}" alt="${escapeEmailHtml(title)}" width="220" style="display:inline-block;width:220px;max-width:100%;height:auto;border:1px solid #dedede"></a></p>`
+    : "";
+  const byline = interpolate(copy.by, { authors: escapeEmailHtml(authors) });
+  const textByline = interpolate(copy.by, { authors });
+  const content = `<p style="font-size:15px;line-height:1.7;color:#202020">${escapeEmailHtml(copy.intro)}</p>
+    ${image}
+    <h2 style="margin:20px 0 8px;font-size:19px;line-height:1.4;color:#111">${escapeEmailHtml(title)}</h2>
+    <p style="margin:0 0 14px;font-size:13px;color:#52616b">${byline}</p>
+    <p style="font-size:15px;line-height:1.7;color:#202020;white-space:pre-line">${escapeEmailHtml(description)}</p>
+    <p style="margin:26px 0"><a href="${safeBookUrl}" style="display:inline-block;padding:12px 18px;background:#050505;color:#fff;text-decoration:none;font-size:14px;font-weight:700">${escapeEmailHtml(copy.action)}</a></p>
+    <p style="margin:30px 0 0;border-top:1px solid #dedede;padding-top:16px;font-size:12px;line-height:1.6;color:#52616b"><a href="${safeUnsubscribeUrl}" style="color:#333;text-decoration:underline">${escapeEmailHtml(copy.unsubscribe)}</a></p>`;
+
+  return {
+    subject,
+    text: `${copy.intro}\n\n${title}\n${textByline}\n\n${description}\n\n${copy.action}: ${bookUrl}\n\n${copy.unsubscribe} ${unsubscribeUrl}`,
+    html: await brandedEmail(language, copy.heading, content),
+  };
 }
 
 export async function commentReplyEmail(locale: string | null | undefined, name: string, reply: string, discussionUrl: string) {

@@ -9,6 +9,7 @@ import { BookCover } from "@/components/books/BookCover";
 import { BookDescription } from "@/components/books/BookDescription";
 import { BookMetadataBar } from "@/components/books/BookMetadataBar";
 import { BookPurchaseCard } from "@/components/books/BookPurchaseCard";
+import { BookQuestions } from "@/components/books/BookQuestions";
 import { BookReviews } from "@/components/books/BookReviews";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -29,6 +30,7 @@ export default async function BookDetailPage({ params }: Props) {
 
   const t = await getTranslations("books");
   const tDetail = await getTranslations("books.detail");
+  const tReviews = await getTranslations("books.reviews");
   const tCommon = await getTranslations("breadcrumb");
 
   const description = book.description || book.excerpt;
@@ -45,16 +47,23 @@ export default async function BookDetailPage({ params }: Props) {
       breadcrumbs={trail}
       hero={{ title: t("heroTitle"), search: { action: `/${locale}/books`, placeholder: t("heroSearch") } }}
     >
-      <div className="mx-auto max-w-[1200px] px-6 py-8">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,200px)_minmax(0,1fr)_minmax(0,260px)] lg:gap-x-10">
+      <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-8">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,200px)_minmax(0,1fr)_minmax(0,260px)] lg:gap-x-10 lg:gap-y-8">
           <aside className="flex flex-col items-start gap-4">
-            <BookCover title={book.title} cover={book.cover} isNew={book.isNew} newLabel={t("new")} className="h-auto w-full max-w-[200px]" />
+            <BookCover
+              title={book.title}
+              cover={book.cover}
+              isNew={book.isNew}
+              newLabel={t("new")}
+              fit="contain"
+              className="mx-auto aspect-[2/3] w-full max-w-[420px] lg:mx-0 lg:max-w-[200px]"
+            />
             {book.sampleUrl ? (
               <a
                 href={book.sampleUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full max-w-[200px] border border-rule bg-panel px-4 py-2.5 text-center text-[14px] font-semibold text-text hover:border-link hover:text-link"
+                className="w-full max-w-[420px] self-center border border-rule bg-panel px-4 py-2.5 text-center text-[14px] font-semibold text-text hover:border-link hover:text-link lg:max-w-[200px]"
               >
                 {tDetail("readSample")}
               </a>
@@ -101,10 +110,18 @@ export default async function BookDetailPage({ params }: Props) {
             <BookMetadataBar book={book} />
           </div>
 
-          <BookPurchaseCard buyUrl={book.buyUrl} price={book.price} format={book.format} />
+          <BookPurchaseCard buyUrl={book.buyUrl} koboUrl={book.koboUrl ?? ""} price={book.price} format={book.format} />
         </div>
 
-        <section className="mt-12 border-t border-rule pt-10">
+        <section aria-labelledby="book-questions-heading" className="mt-10 border-t border-rule pt-8 sm:mt-12 sm:pt-10">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+            <h2 id="book-questions-heading" className="text-[22px] font-semibold text-text sm:text-[25px]">{tDetail("questionsTitle")}</h2>
+          </div>
+          <BookQuestions bookSlug={book.slug} />
+        </section>
+
+        <section aria-labelledby="book-reviews-heading" className="mt-10 border-t border-rule pt-8 sm:mt-12 sm:pt-10">
+          <h2 id="book-reviews-heading" className="mb-5 text-[22px] font-semibold text-text sm:text-[25px]">{tReviews("sectionTitle")}</h2>
           <BookReviews bookSlug={book.slug} bookTitle={book.title} />
         </section>
       </div>

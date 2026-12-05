@@ -1,7 +1,7 @@
 // Server-only admin CRUD for the Parse Book class.
 import { config, query, textValue, writeHeaders, fileUrl, type ParseRecord } from "@/lib/parse";
 import { slugify } from "@/lib/admin-posts";
-import { detailsFromInput, detailsToParse, parseBookDetails } from "@/lib/book-details";
+import { detailsFromInput, detailsToParse, isSafeKoboPurchaseUrl, parseBookDetails } from "@/lib/book-details";
 import { BUNDLED_BOOK_IMPORTS, type BookSeed } from "@/lib/book-seed";
 
 export type Book = {
@@ -102,8 +102,10 @@ export function readBookInput(body: unknown, existing?: AdminBook): BookInput | 
   const year = typeof raw.year === "string" ? raw.year.trim().slice(0, 12) : typeof raw.year === "number" ? String(raw.year) : "";
   const cover = typeof raw.cover === "string" ? raw.cover.trim() : "";
   const buyUrl = typeof raw.buyUrl === "string" ? raw.buyUrl.trim() : typeof raw.amazonUrl === "string" ? raw.amazonUrl.trim() : "";
+  const koboUrl = typeof raw.koboUrl === "string" ? raw.koboUrl.trim() : "";
   if (cover && !isSafeImageUrl(cover)) return { error: "The cover must be a site path or an http(s) image link." };
   if (buyUrl && !isSafeHttpUrl(buyUrl)) return { error: "The buy link must start with http:// or https://." };
+  if (koboUrl.length > 500) return { error: "Keep the Kobo link under 500 characters." };
 
   const authors = Array.isArray(raw.authors)
     ? [...new Set(raw.authors.map((author) => String(author).trim()).filter(Boolean))].slice(0, 20)
@@ -115,6 +117,7 @@ export function readBookInput(body: unknown, existing?: AdminBook): BookInput | 
   const details = detailsFromInput(raw, excerpt);
   const sampleUrl = details.sampleUrl;
   if (sampleUrl && !isSafeHttpUrl(sampleUrl)) return { error: "The sample link must start with http:// or https://." };
+  if (details.koboUrl && !isSafeKoboPurchaseUrl(details.koboUrl)) return { error: "The Kobo link must use HTTPS and a Kobo domain." };
 
   return { title, slug, authors, year, excerpt, cover, buyUrl, isNew, ...details };
 }
@@ -163,7 +166,10 @@ export async function createAdminBook(input: BookInput): Promise<{ id: string }>
 
 export async function updateAdminBook(id: string, input: BookInput): Promise<void> {
   if (!OBJECT_ID.test(id)) throw new Error("Invalid book id.");
-  await adminFetch(`classes/${BOOK_CLASS}/${id}`, { method: "PUT", body: JSON.stringify(bookFields(input)) });
+  await adminFetch(`classes/${BOOK_CLASS}/${id}`, {
+    method: "PUT",
+    body: JSON.stringify({ ...bookFields(input), koboUrl: input.koboUrl || { __op: "Delete" } }),
+  });
 }
 
 export async function deleteAdminBook(id: string): Promise<void> {

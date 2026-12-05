@@ -7,8 +7,9 @@ import { routing } from "@/i18n/routing";
  */
 export const PRODUCTION_SITE_URL = "https://buriet.co.uk";
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.NODE_ENV === "production" ? PRODUCTION_SITE_URL : "http://localhost:3000")
+  process.env.NODE_ENV === "production"
+    ? PRODUCTION_SITE_URL
+    : process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
 ).replace(/\/+$/, "");
 /** Origin used in robots.txt and sitemap.xml — never localhost. */
 export const PUBLIC_SITE_URL = SITE_URL.includes("localhost") ? PRODUCTION_SITE_URL : SITE_URL;

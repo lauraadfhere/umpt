@@ -30,6 +30,15 @@
     "close": "Close",
     "done": "Close"
   },
+  "newsletterUnsubscribe": {
+    "title": "Unsubscribe from book announcements",
+    "intro": "Confirm that you no longer want to receive book announcement emails.",
+    "confirm": "Unsubscribe",
+    "working": "Updating…",
+    "success": "You have been unsubscribed from book announcements.",
+    "invalid": "This unsubscribe link is missing or invalid.",
+    "error": "We could not update your subscription. Please try again."
+  },
   "auth": {
     "signIn": "Sign in",
     "register": "Register",
@@ -247,12 +256,15 @@
       "language": "Language",
       "published": "Publication date",
       "isbn": "ISBN",
+      "questionsTitle": "Questions & answers",
       "buyNow": "Buy now",
+      "buyOnKobo": "Buy on Kobo",
       "priceNote": "to buy",
       "noBuyLink": "Purchase link is not set yet.",
       "purchaseDisclaimer": "You will leave MARKET to complete your purchase on the store website."
     },
     "reviews": {
+      "sectionTitle": "Reader reviews",
       "writeReview": "Reviews",
       "count": "{count, plural, one {# review} other {# reviews}}",
       "intro": "Reader reviews for {title}.",
@@ -271,6 +283,25 @@
       "saved": "Thank you. Your review was sent for approval.",
       "saveError": "Unable to save the review.",
       "emailRequired": "Enter your email to leave a review."
+    },
+    "questions": {
+      "intro": "Questions from readers, answered by our team.",
+      "ask": "Ask a question",
+      "cancel": "Cancel",
+      "loadError": "Unable to load book questions.",
+      "loading": "Loading questions…",
+      "empty": "No questions and answers yet.",
+      "askedBy": "Asked by {name}",
+      "answer": "Answer",
+      "yourName": "Your name",
+      "yourEmail": "Your email",
+      "questionLabel": "Your question",
+      "moderationNote": "We verify your email and our team reviews questions and answers before publishing.",
+      "submit": "Send question",
+      "sending": "Sending…",
+      "submitted": "Thanks — your question is with our team for an answer.",
+      "saveError": "Unable to send your question.",
+      "emailRequired": "Enter your email to ask a question."
     }
   },
   "people": {
@@ -582,6 +613,7 @@
       "uploadCover": "Upload cover",
       "uploadingCover": "Uploading…",
       "buyUrl": "Purchase URL (Amazon, store, etc.)",
+      "koboUrl": "Kobo purchase URL",
       "sampleUrl": "Read sample URL",
       "isbn": "ISBN",
       "format": "Format",
@@ -749,7 +781,32 @@
       "deleteConfirm": "Delete the review from {name}? This cannot be undone.",
       "updateError": "Unable to update the review.",
       "deleteError": "Unable to delete the review.",
-      "networkError": "Unable to reach the server."
+      "networkError": "Unable to reach the server.",
+      "qnaLink": "Manage book Q&A"
+    },
+    "bookQuestions": {
+      "title": "Book questions & answers",
+      "pending": "Needs an answer",
+      "published": "Published",
+      "all": "All",
+      "nonePending": "No book questions are waiting for an answer.",
+      "pendingCount": "{count, plural, one {# question needs an answer.} other {# questions need an answer.}}",
+      "loadError": "Book questions could not be loaded.",
+      "empty": "No questions in this view.",
+      "questionLabel": "Reader question",
+      "answerLabel": "Your answer",
+      "saveDraft": "Save draft",
+      "publish": "Save & publish",
+      "saveAndPublish": "Save & keep published",
+      "saving": "Saving…",
+      "deleting": "Deleting…",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this book question and answer?",
+      "draftSaved": "Draft saved. It is not public.",
+      "publishedNotice": "Question and answer published.",
+      "saveError": "Unable to save the answer.",
+      "deleteError": "Unable to delete the question.",
+      "reviewsLink": "Manage book reviews"
     },
     "subscribers": {
       "title": "Subscribers",
@@ -769,7 +826,26 @@
       "networkError": "Unable to reach the server.",
       "copyEmails": "Copy all emails",
       "copied": "Copied",
-      "copyError": "Unable to copy to the clipboard."
+      "copyError": "Unable to copy to the clipboard.",
+      "campaignTitle": "Send a book announcement",
+      "campaignHint": "Choose a book and up to {max} active subscribers. Each person receives a separate email.",
+      "chooseBook": "Book",
+      "chooseBookPlaceholder": "Choose a book",
+      "searchSubscribers": "Find subscribers",
+      "searchPlaceholder": "Search by email",
+      "selectVisible": "Select all visible active subscribers",
+      "selectSubscriber": "Select {email}",
+      "sendAnnouncement": "Send announcement",
+      "sending": "Sending…",
+      "sendError": "Unable to send the announcement.",
+      "sendResult": "{sent} sent; {failed} failed.",
+      "selectionLimit": "A maximum of 10 subscribers can be selected per send.",
+      "noBooks": "No books are available to announce.",
+      "noActiveSubscribers": "There are no active subscribers to send to.",
+      "noSearchResults": "No active subscribers match this search.",
+      "status": "Status",
+      "active": "Active",
+      "unsubscribed": "Unsubscribed"
     },
     "contacts": {
       "title": "Contacts",

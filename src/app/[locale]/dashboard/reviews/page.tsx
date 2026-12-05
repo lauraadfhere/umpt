@@ -41,7 +41,10 @@ export default async function DashboardBookReviewsPage({ params, searchParams }:
 
   return (
     <DashboardShell active="reviews" title={t("title")}>
-      <p className="mb-6 max-w-2xl text-[14px] text-muted">{pending === 0 ? t("nonePending") : t("pendingCount", { count: pending })}</p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-2xl text-[14px] text-muted">{pending === 0 ? t("nonePending") : t("pendingCount", { count: pending })}</p>
+        <Link href="/dashboard/book-questions" className="text-[13px] font-semibold text-link hover:underline">{t("qnaLink")}</Link>
+      </div>
 
       {error && (
         <p role="alert" className="mb-6 border-s-4 border-new bg-panel px-4 py-3 text-[14px] text-new">

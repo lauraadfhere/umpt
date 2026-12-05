@@ -50,6 +50,7 @@ export function BookForm({ mode, initial }: { mode: "create" | "edit"; initial?:
   const [excerpt, setExcerpt] = useState(initial?.excerpt ?? "");
   const [cover, setCover] = useState(initial?.cover ?? "");
   const [buyUrl, setBuyUrl] = useState(initial?.buyUrl ?? "");
+  const [koboUrl, setKoboUrl] = useState(initial?.koboUrl ?? "");
   const [isNew, setIsNew] = useState(initial?.isNew ?? false);
   const [details, setDetails] = useState(detailState(initial));
   const [coverUploading, setCoverUploading] = useState(false);
@@ -77,7 +78,7 @@ export function BookForm({ mode, initial }: { mode: "create" | "edit"; initial?:
     setBusy(true);
     setError("");
     try {
-      const payload = { title, slug, authors, year, excerpt, cover, buyUrl, isNew, ...details };
+      const payload = { title, slug, authors, year, excerpt, cover, buyUrl, koboUrl, isNew, ...details };
       const response = await fetch(mode === "create" ? "/api/admin/books" : `/api/admin/books/${initial?.id}`, {
         method: mode === "create" ? "POST" : "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -189,6 +190,12 @@ export function BookForm({ mode, initial }: { mode: "create" | "edit"; initial?:
       <Panel title={t("productTitle")}>
         <p className="mb-4 text-[13px] text-muted">{t("productHint")}</p>
         <div className="grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label htmlFor="book-kobo-url" className={labelClass}>
+              {t("koboUrl")}
+            </label>
+            <input id="book-kobo-url" type="url" inputMode="url" maxLength={500} placeholder="https://www.kobo.com/…" value={koboUrl} onChange={(event) => setKoboUrl(event.target.value)} className={inputClass} />
+          </div>
           <div>
             <label htmlFor="book-isbn" className={labelClass}>
               {t("isbn")}

@@ -30,6 +30,15 @@
     "close": "إغلاق",
     "done": "إغلاق"
   },
+  "newsletterUnsubscribe": {
+    "title": "إلغاء الاشتراك في إعلانات الكتب",
+    "intro": "أكّد أنك لم تعد ترغب في تلقي رسائل البريد عن الكتب الجديدة.",
+    "confirm": "إلغاء الاشتراك",
+    "working": "جارٍ التحديث…",
+    "success": "تم إلغاء اشتراكك في إعلانات الكتب.",
+    "invalid": "رابط إلغاء الاشتراك مفقود أو غير صالح.",
+    "error": "تعذّر تحديث اشتراكك. حاول مرة أخرى."
+  },
   "auth": {
     "signIn": "تسجيل الدخول",
     "register": "إنشاء حساب",
@@ -247,10 +256,34 @@
       "language": "اللغة",
       "published": "تاريخ النشر",
       "isbn": "ISBN",
+      "questionsTitle": "الأسئلة والأجوبة",
       "buyNow": "اشتر الآن",
+      "buyOnKobo": "اشترِ من Kobo",
       "priceNote": "للشراء",
       "noBuyLink": "لم يُضبط رابط الشراء بعد.",
       "purchaseDisclaimer": "ستغادر MARKET لإتمام الشراء على موقع المتجر."
+    },
+    "reviews": {
+      "sectionTitle": "مراجعات القرّاء"
+    },
+    "questions": {
+      "intro": "يطرح القراء الأسئلة ويتولى فريقنا الإجابة عنها.",
+      "ask": "اطرح سؤالاً",
+      "cancel": "إلغاء",
+      "loadError": "تعذّر تحميل أسئلة الكتاب.",
+      "loading": "جارٍ تحميل الأسئلة…",
+      "empty": "لا توجد أسئلة وأجوبة بعد.",
+      "askedBy": "سؤال من {name}",
+      "answer": "الإجابة",
+      "yourName": "اسمك",
+      "yourEmail": "بريدك الإلكتروني",
+      "questionLabel": "سؤالك",
+      "moderationNote": "نتحقق من بريدك الإلكتروني ويراجع فريقنا الأسئلة والأجوبة قبل نشرها.",
+      "submit": "إرسال السؤال",
+      "sending": "جارٍ الإرسال…",
+      "submitted": "شكراً لك. سيعد فريقنا إجابة على سؤالك.",
+      "saveError": "تعذّر إرسال السؤال.",
+      "emailRequired": "أدخل بريدك الإلكتروني لطرح سؤال."
     }
   },
   "people": {
@@ -558,6 +591,7 @@
       "uploadCover": "Upload cover",
       "uploadingCover": "Uploading…",
       "buyUrl": "Purchase URL (Amazon, store, etc.)",
+      "koboUrl": "رابط شراء Kobo",
       "sampleUrl": "Read sample URL",
       "isbn": "ISBN",
       "format": "Format",
@@ -720,7 +754,32 @@
       "deleteConfirm": "Delete the review from {name}? This cannot be undone.",
       "updateError": "Unable to update the review.",
       "deleteError": "Unable to delete the review.",
-      "networkError": "Unable to reach the server."
+      "networkError": "Unable to reach the server.",
+      "qnaLink": "إدارة أسئلة الكتب وأجوبتها"
+    },
+    "bookQuestions": {
+      "title": "أسئلة الكتب وأجوبتها",
+      "pending": "بانتظار إجابة",
+      "published": "منشورة",
+      "all": "الكل",
+      "nonePending": "لا توجد أسئلة كتب بانتظار الإجابة.",
+      "pendingCount": "{count, plural, one {سؤال واحد بانتظار الإجابة.} other {# أسئلة بانتظار الإجابة.}}",
+      "loadError": "تعذّر تحميل أسئلة الكتب.",
+      "empty": "لا توجد أسئلة في هذا العرض.",
+      "questionLabel": "سؤال القارئ",
+      "answerLabel": "إجابتك",
+      "saveDraft": "حفظ المسودة",
+      "publish": "حفظ ونشر",
+      "saveAndPublish": "حفظ وإبقاء منشوراً",
+      "saving": "جارٍ الحفظ…",
+      "deleting": "جارٍ الحذف…",
+      "delete": "حذف",
+      "deleteConfirm": "حذف هذا السؤال وإجابته؟",
+      "draftSaved": "حُفظت المسودة. وهي غير منشورة.",
+      "publishedNotice": "نُشر السؤال والجواب.",
+      "saveError": "تعذّر حفظ الإجابة.",
+      "deleteError": "تعذّر حذف السؤال.",
+      "reviewsLink": "إدارة المراجعات"
     },
     "subscribers": {
       "title": "Subscribers",
@@ -740,7 +799,26 @@
       "networkError": "Unable to reach the server.",
       "copyEmails": "Copy all emails",
       "copied": "Copied",
-      "copyError": "Unable to copy to the clipboard."
+      "copyError": "Unable to copy to the clipboard.",
+      "campaignTitle": "إرسال إعلان عن كتاب",
+      "campaignHint": "اختر كتابًا وما يصل إلى {max} مشتركين نشطين. سيتلقى كل شخص رسالة منفصلة.",
+      "chooseBook": "الكتاب",
+      "chooseBookPlaceholder": "اختر كتابًا",
+      "searchSubscribers": "البحث عن المشتركين",
+      "searchPlaceholder": "البحث بالبريد الإلكتروني",
+      "selectVisible": "تحديد جميع المشتركين النشطين الظاهرين",
+      "selectSubscriber": "تحديد {email}",
+      "sendAnnouncement": "إرسال الإعلان",
+      "sending": "جارٍ الإرسال…",
+      "sendError": "تعذّر إرسال الإعلان.",
+      "sendResult": "تم الإرسال إلى {sent}؛ فشل الإرسال إلى {failed}.",
+      "selectionLimit": "يمكن تحديد 10 مشتركين كحد أقصى في كل إرسال.",
+      "noBooks": "لا توجد كتب متاحة للإعلان عنها.",
+      "noActiveSubscribers": "لا يوجد مشتركون نشطون لإرسال الإعلان إليهم.",
+      "noSearchResults": "لا يوجد مشتركون نشطون يطابقون هذا البحث.",
+      "status": "الحالة",
+      "active": "نشط",
+      "unsubscribed": "ملغي الاشتراك"
     },
     "contacts": {
       "title": "جهات الاتصال",

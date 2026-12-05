@@ -14,6 +14,7 @@ export type BookDetails = {
   publisher: string;
   sampleUrl: string;
   price: string;
+  koboUrl?: string;
 };
 
 export const EMPTY_BOOK_DETAILS: BookDetails = {
@@ -43,6 +44,7 @@ export type BookSeedExtended = {
 
 export function parseBookDetails(record: ParseRecord, excerptFallback: string): BookDetails {
   const description = textValue(record.description) || textValue(record.longDescription) || excerptFallback;
+  const koboUrl = textValue(record.koboUrl);
   return {
     isbn: textValue(record.isbn) || textValue(record.ISBN),
     description,
@@ -55,7 +57,18 @@ export function parseBookDetails(record: ParseRecord, excerptFallback: string): 
     publisher: textValue(record.publisher),
     sampleUrl: textValue(record.sampleUrl) || textValue(record.readSampleUrl),
     price: textValue(record.price) || textValue(record.displayPrice),
+    koboUrl: isSafeKoboPurchaseUrl(koboUrl) ? koboUrl : "",
   };
+}
+
+export function isSafeKoboPurchaseUrl(value: string) {
+  if (!value) return true;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && (url.hostname === "kobo.com" || url.hostname.endsWith(".kobo.com")) && !url.username && !url.password;
+  } catch {
+    return false;
+  }
 }
 
 export function detailsFromInput(raw: Record<string, unknown>, excerpt: string): BookDetails {
@@ -72,6 +85,7 @@ export function detailsFromInput(raw: Record<string, unknown>, excerpt: string):
     publisher: pick("publisher").slice(0, 120),
     sampleUrl: pick("sampleUrl").slice(0, 500),
     price: pick("price").slice(0, 32),
+    koboUrl: pick("koboUrl").slice(0, 500),
   };
 }
 
@@ -89,5 +103,6 @@ export function detailsToParse(details: BookDetails) {
     publisher: details.publisher || undefined,
     sampleUrl: details.sampleUrl || undefined,
     price: details.price || undefined,
+    koboUrl: details.koboUrl || undefined,
   };
 }
