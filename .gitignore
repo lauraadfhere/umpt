@@ -41,3 +41,7 @@ next-env.d.ts
 # yarn berry artifacts (use npm or yarn classic; do not commit unplugged store)
 .yarn/
 .pnp.*
+
+# local artifacts
+.idea/
+dev.log

@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { isAdmin, isSameOriginRequest } from "@/lib/admin-auth";
 import { createCommentReply, prepareCommentMessage } from "@/lib/comments";
 import { sendTransactionalEmail } from "@/lib/email";
@@ -28,6 +29,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   try {
     const reply = await createCommentReply(id, message);
+    revalidateTag("comments", "max");
     let notificationSent = false;
     if (reply.recipientEmail && process.env.OQUMAIL_API_KEY?.trim()) {
       try {

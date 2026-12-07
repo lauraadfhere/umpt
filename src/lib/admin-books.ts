@@ -117,7 +117,11 @@ export function readBookInput(body: unknown, existing?: AdminBook): BookInput | 
   const details = detailsFromInput(raw, excerpt);
   const sampleUrl = details.sampleUrl;
   if (sampleUrl && !isSafeHttpUrl(sampleUrl)) return { error: "The sample link must start with http:// or https://." };
+  if (details.sampleFileUrl && !isSafeHttpUrl(details.sampleFileUrl)) {
+    return { error: "The preview file link must start with http:// or https://." };
+  }
   if (details.koboUrl && !isSafeKoboPurchaseUrl(details.koboUrl)) return { error: "The Kobo link must use HTTPS and a Kobo domain." };
+  if (details.interiorImages.some((url) => !isSafeImageUrl(url))) return { error: "Interior images must be site paths or http(s) image links." };
 
   return { title, slug, authors, year, excerpt, cover, buyUrl, isNew, ...details };
 }

@@ -1,7 +1,9 @@
 import { createContactMessage, readContactInput } from "@/lib/contact";
 import { sendTransactionalEmail } from "@/lib/email";
 import { verifyHumanCheck } from "@/lib/human-check";
+import { notifyPersonalReplies } from "@/lib/notifications";
 import { contactAcknowledgementEmail } from "@/lib/operational-email";
+import { sanitizeRichText } from "@/lib/richtext";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -30,6 +32,12 @@ export async function POST(request: Request) {
       } catch (error) {
         console.error("Unable to send contact acknowledgement email.", error);
       }
+      await notifyPersonalReplies({
+        kind: `New contact message: ${parsed.input.subject}`,
+        name: parsed.input.name,
+        email: parsed.input.email,
+        detail: sanitizeRichText(parsed.input.messageHtml).text,
+      });
     }
     return Response.json({ id: result.id, emailConfirmationSent }, { status: 201 });
   } catch (error) {

@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { isAdmin, isSameOriginRequest } from "@/lib/admin-auth";
 import { deleteQuestion, setQuestionApproval } from "@/lib/questions";
 
@@ -25,6 +26,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   try {
     await setQuestionApproval(id, isApproved);
+    revalidateTag("questions", "max");
     return Response.json({ ok: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to update the question.";
@@ -40,6 +42,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
   try {
     await deleteQuestion(id);
+    revalidateTag("questions", "max");
     return Response.json({ ok: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to delete the question.";

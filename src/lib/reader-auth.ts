@@ -71,10 +71,10 @@ export async function getReaderSession(): Promise<ReaderSession | null> {
   return decodeSession(store.get(COOKIE_NAME)?.value);
 }
 
-export async function startVerifiedReaderSession(emailInput: string): Promise<ReaderSession> {
+export async function startVerifiedReaderSession(emailInput: string, displayName?: string): Promise<ReaderSession> {
   const email = normaliseReaderEmail(emailInput);
   if (!email) throw new Error("Enter a valid email address.");
-  const session: ReaderSession = { email, displayName: displayNameFromEmail(email) };
+  const session: ReaderSession = { email, displayName: (displayName?.trim() || displayNameFromEmail(email)).slice(0, 80) };
   const store = await cookies();
   store.set(COOKIE_NAME, encodeSession(session), {
     httpOnly: true,

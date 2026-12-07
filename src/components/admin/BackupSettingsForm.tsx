@@ -125,10 +125,12 @@ export function BackupSettingsForm({ initial }: { initial: BackupPublicSettings 
       }
       if (destination === "download") {
         const archive = await response.blob();
+        const disposition = response.headers.get("content-disposition") ?? "";
+        const filename = /filename="?([^";]+)"?/i.exec(disposition)?.[1] ?? `umpt-backup-${new Date().toISOString().slice(0, 10)}.umptbackup`;
         const url = URL.createObjectURL(archive);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `umpt-backup-${new Date().toISOString().slice(0, 10)}.umptbackup`;
+        link.download = filename;
         link.click();
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
@@ -263,17 +265,36 @@ export function BackupSettingsForm({ initial }: { initial: BackupPublicSettings 
         <div className="mb-5">
           <input ref={fileInput} type="file" accept=".umptbackup,application/vnd.umpt.backup" onChange={restoreFile} className="block max-w-full text-[13px] text-text file:me-3 file:border file:border-rule file:bg-white file:px-3 file:py-2 file:text-[13px] file:font-semibold file:text-text" />
         </div>
-        <div className="space-y-3">
-          {backups.length ? backups.map((backup) => (
-            <div key={`${backup.provider}:${backup.id}`} className="flex flex-wrap items-center justify-between gap-3 border-t border-rule py-3">
-              <div className="min-w-0">
-                <p className="break-all text-[13px] font-semibold text-text">{backup.name}</p>
-                <p className="text-[12px] text-muted">{backup.provider === "drive" ? t("googleDrive") : t("s3Compatible")} · {backup.createdAt ? new Date(backup.createdAt).toLocaleString() : t("dateUnknown")} · {backup.size ? `${(backup.size / 1024 / 1024).toFixed(1)} MB` : t("sizeUnknown")}</p>
-              </div>
-              <button type="button" disabled={busy || saving} onClick={() => void restore({ provider: backup.provider, id: backup.id })} className="border border-rule px-3 py-2 text-[13px] font-semibold text-text hover:bg-panel disabled:opacity-50">{t("restore")}</button>
-            </div>
-          )) : <p className="text-[13px] text-muted">{t("empty")}</p>}
-        </div>
+        {backups.length ? (
+          <div className="-mx-1 overflow-x-auto px-1">
+            <table className="w-full min-w-[620px] border-collapse text-[13px]">
+              <thead>
+                <tr className="border-b border-rule text-left text-[12px] text-muted">
+                  <th scope="col" className="py-2 pe-4 font-semibold">{t("colName")}</th>
+                  <th scope="col" className="py-2 pe-4 font-semibold">{t("colProvider")}</th>
+                  <th scope="col" className="py-2 pe-4 font-semibold">{t("colDate")}</th>
+                  <th scope="col" className="py-2 pe-4 text-right font-semibold">{t("colSize")}</th>
+                  <th scope="col" className="py-2"><span className="sr-only">{t("restore")}</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {backups.map((backup) => (
+                  <tr key={`${backup.provider}:${backup.id}`} className="border-b border-rule last:border-0">
+                    <td className="max-w-[300px] break-all py-2.5 pe-4 font-semibold text-text">{backup.name}</td>
+                    <td className="whitespace-nowrap py-2.5 pe-4 text-muted">{backup.provider === "drive" ? t("googleDrive") : t("s3Compatible")}</td>
+                    <td className="whitespace-nowrap py-2.5 pe-4 tabular-nums text-muted">{backup.createdAt ? new Date(backup.createdAt).toLocaleString() : t("dateUnknown")}</td>
+                    <td className="whitespace-nowrap py-2.5 pe-4 text-right tabular-nums text-muted">{backup.size ? `${(backup.size / 1024 / 1024).toFixed(1)} MB` : t("sizeUnknown")}</td>
+                    <td className="py-2.5 text-right">
+                      <button type="button" disabled={busy || saving} onClick={() => void restore({ provider: backup.provider, id: backup.id })} className="border border-rule px-3 py-1.5 text-[13px] font-semibold text-text hover:bg-panel disabled:opacity-50">{t("restore")}</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="mb-5 text-[13px] text-muted">{t("empty")}</p>
+        )}
         {warnings.length ? (
           <div className="mt-4 space-y-1 border-t border-rule pt-3">
             {warnings.map((warning, index) => <p key={`${index}:${warning}`} className="text-[12px] text-muted">{warning}</p>)}

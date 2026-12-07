@@ -6,8 +6,9 @@ import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import type { AdminBook } from "@/lib/admin-books";
 import { EMPTY_BOOK_DETAILS } from "@/lib/book-details";
-import { uploadAdminImage } from "@/lib/client-upload";
+import { uploadAdminImage, uploadBookSample } from "@/lib/client-upload";
 import { Panel } from "@/components/ui/SectionTitle";
+import { RichTextEditor } from "@/components/admin/RichTextEditor";
 
 const inputClass = "w-full border border-rule bg-white px-3 py-2 text-[14px] outline-none focus:border-link";
 const labelClass = "mb-1 block text-[13px] font-semibold text-text";
@@ -22,10 +23,22 @@ function slugifyClient(value: string) {
     .replace(/^-+|-+$/g, "");
 }
 
+/** Wraps legacy plain-text descriptions in paragraphs so the rich editor displays them properly. */
+function descriptionToHtml(text: string) {
+  if (!text || /<[a-z!/]/i.test(text)) return text;
+  const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return text
+    .split(/\n{2,}/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => `<p>${escape(part).replace(/\n/g, "<br>")}</p>`)
+    .join("");
+}
+
 function detailState(initial?: AdminBook) {
   return {
     isbn: initial?.isbn ?? "",
-    description: initial?.description ?? "",
+    description: descriptionToHtml(initial?.description ?? ""),
     pageCount: initial?.pageCount ?? "",
     readingAge: initial?.readingAge ?? "",
     language: initial?.language ?? EMPTY_BOOK_DETAILS.language,
@@ -35,6 +48,11 @@ function detailState(initial?: AdminBook) {
     publisher: initial?.publisher ?? "",
     sampleUrl: initial?.sampleUrl ?? "",
     price: initial?.price ?? "",
+    interiorImages: initial?.interiorImages ?? [],
+    sampleFormat: initial?.sampleFormat ?? "",
+    sampleFileUrl: initial?.sampleFileUrl ?? "",
+    sampleHtml: initial?.sampleHtml ?? "",
+    sampleUnits: initial?.sampleUnits ?? "",
   };
 }
 
@@ -54,6 +72,8 @@ export function BookForm({ mode, initial }: { mode: "create" | "edit"; initial?:
   const [isNew, setIsNew] = useState(initial?.isNew ?? false);
   const [details, setDetails] = useState(detailState(initial));
   const [coverUploading, setCoverUploading] = useState(false);
+  const [interiorUploading, setInteriorUploading] = useState(false);
+  const [sampleUploading, setSampleUploading] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -71,6 +91,59 @@ export function BookForm({ mode, initial }: { mode: "create" | "edit"; initial?:
     } finally {
       setCoverUploading(false);
     }
+  }
+
+  async function uploadInterior(files: File[]) {
+    setInteriorUploading(true);
+    setError("");
+    try {
+      const urls: string[] = [];
+      for (const file of files) {
+        urls.push(await uploadAdminImage(file));
+      }
+      setDetails((current) => ({ ...current, interiorImages: [...current.interiorImages, ...urls].slice(0, 24) }));
+    } catch {
+      setError(tDash("networkError"));
+    } finally {
+      setInteriorUploading(false);
+    }
+  }
+
+  function moveInterior(index: number, direction: -1 | 1) {
+    setDetails((current) => {
+      const next = [...current.interiorImages];
+      const target = index + direction;
+      if (target < 0 || target >= next.length) return current;
+      [next[index], next[target]] = [next[target], next[index]];
+      return { ...current, interiorImages: next };
+    });
+  }
+
+  function removeInterior(index: number) {
+    setDetails((current) => ({ ...current, interiorImages: current.interiorImages.filter((_, i) => i !== index) }));
+  }
+
+  async function uploadSample(file: File) {
+    setSampleUploading(true);
+    setError("");
+    try {
+      const sample = await uploadBookSample(file);
+      setDetails((current) => ({
+        ...current,
+        sampleFormat: sample.format,
+        sampleFileUrl: sample.fileUrl ?? "",
+        sampleHtml: sample.html ?? "",
+        sampleUnits: String(sample.units),
+      }));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : tDash("networkError"));
+    } finally {
+      setSampleUploading(false);
+    }
+  }
+
+  function removeSample() {
+    setDetails((current) => ({ ...current, sampleFormat: "", sampleFileUrl: "", sampleHtml: "", sampleUnits: "" }));
   }
 
   async function submit(event: FormEvent) {
@@ -187,6 +260,47 @@ export function BookForm({ mode, initial }: { mode: "create" | "edit"; initial?:
         </div>
       </Panel>
 
+      <Panel title={t("interiorTitle")}>
+        <p className="mb-4 text-[13px] text-muted">{t("interiorHint")}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="cursor-pointer bg-panel px-3 py-2 text-[13px] font-semibold text-text hover:bg-[#eee]">
+            {interiorUploading ? t("interiorUploading") : t("interiorUpload")}
+            <input
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              className="sr-only"
+              disabled={interiorUploading}
+              onChange={(event) => {
+                const files = Array.from(event.target.files ?? []);
+                if (files.length) void uploadInterior(files);
+                event.target.value = "";
+              }}
+            />
+          </label>
+          <span className="text-[12px] text-muted">{details.interiorImages.length} / 24</span>
+        </div>
+        {details.interiorImages.length ? (
+          <ol className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+            {details.interiorImages.map((url, index) => (
+              <li key={`${url}-${index}`} className="border border-rule bg-white">
+                <img src={url} alt={t("interiorAlt", { n: index + 1 })} className="aspect-[3/4] w-full object-cover" />
+                <div className="flex items-center justify-between border-t border-rule px-1.5 py-1">
+                  <span className="text-[11px] font-semibold text-muted">{index + 1}</span>
+                  <span className="flex gap-0.5">
+                    <button type="button" disabled={index === 0} onClick={() => moveInterior(index, -1)} aria-label={t("interiorMoveUp")} className="px-1.5 py-0.5 text-[13px] text-text hover:text-link disabled:opacity-30">←</button>
+                    <button type="button" disabled={index === details.interiorImages.length - 1} onClick={() => moveInterior(index, 1)} aria-label={t("interiorMoveDown")} className="px-1.5 py-0.5 text-[13px] text-text hover:text-link disabled:opacity-30">→</button>
+                    <button type="button" onClick={() => removeInterior(index)} aria-label={t("interiorRemove")} className="px-1.5 py-0.5 text-[13px] text-new hover:text-new">×</button>
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="mt-4 text-[13px] text-muted">{t("interiorEmpty")}</p>
+        )}
+      </Panel>
+
       <Panel title={t("productTitle")}>
         <p className="mb-4 text-[13px] text-muted">{t("productHint")}</p>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -277,17 +391,53 @@ export function BookForm({ mode, initial }: { mode: "create" | "edit"; initial?:
               className={inputClass}
             />
           </div>
+          <div className="sm:col-span-2 border border-rule bg-white px-4 py-3">
+            <p className="text-[13px] font-semibold text-text">{t("sampleFileTitle")}</p>
+            <p className="mt-0.5 text-[12px] text-muted">{t("sampleFileHint")}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <label className="cursor-pointer border border-rule bg-panel px-4 py-2 text-[13px] font-semibold text-text hover:border-link hover:text-link">
+                {sampleUploading ? t("sampleUploading") : t("sampleUpload")}
+                <input
+                  type="file"
+                  accept=".pdf,.epub,application/pdf,application/epub+zip"
+                  className="sr-only"
+                  disabled={sampleUploading}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) void uploadSample(file);
+                    event.target.value = "";
+                  }}
+                />
+              </label>
+              {details.sampleFormat ? (
+                <>
+                  <span className="text-[13px] text-edition">
+                    {details.sampleFormat === "pdf"
+                      ? t("sampleReadyPdf", { count: Number(details.sampleUnits) || 5 })
+                      : t("sampleReadyEpub", { count: Number(details.sampleUnits) || 5 })}
+                  </span>
+                  {details.sampleFileUrl ? (
+                    <a href={details.sampleFileUrl} target="_blank" rel="noopener noreferrer" className="text-[13px] font-semibold text-link hover:underline">
+                      {t("sampleView")}
+                    </a>
+                  ) : null}
+                  <button type="button" onClick={removeSample} className="text-[13px] font-semibold text-new hover:underline">
+                    {t("sampleRemove")}
+                  </button>
+                </>
+              ) : (
+                <span className="text-[13px] text-muted">{t("sampleEmpty")}</span>
+              )}
+            </div>
+          </div>
           <div className="sm:col-span-2">
-            <label htmlFor="book-description" className={labelClass}>
-              {t("longDescription")}
-            </label>
-            <textarea
+            <RichTextEditor
               id="book-description"
-              rows={8}
-              value={details.description}
-              onChange={(event) => setDetail("description", event.target.value)}
-              className={inputClass}
+              label={t("longDescription")}
               placeholder={t("longDescriptionHint")}
+              value={details.description}
+              onChange={(html) => setDetail("description", html)}
+              smartPaste
             />
           </div>
         </div>

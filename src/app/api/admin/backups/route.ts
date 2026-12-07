@@ -1,7 +1,7 @@
 import { isAdmin, isSameOriginRequest } from "@/lib/admin-auth";
 import { getPublicBackupSettings } from "@/lib/backup-config";
 import { MAX_BACKUP_ARCHIVE_BYTES } from "@/lib/backup-crypto";
-import { createBackupArchive, listBackups, loadCloudBackup, restoreBackupArchive, uploadBackup } from "@/lib/backup-service";
+import { backupName, createBackupArchive, listBackups, loadCloudBackup, restoreBackupArchive, uploadBackup } from "@/lib/backup-service";
 import type { BackupListItem } from "@/lib/backup-types";
 
 export const runtime = "nodejs";
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       return new Response(new Uint8Array(archive), {
         headers: {
           "Content-Type": "application/vnd.umpt.backup",
-          "Content-Disposition": `attachment; filename="umpt-backup-${createdAt.slice(0, 10)}.umptbackup"`,
+          "Content-Disposition": `attachment; filename="${backupName(backupId, createdAt)}"`,
           "Cache-Control": "no-store",
         },
       });

@@ -55,6 +55,11 @@ const sampleBooks: Book[] = BUNDLED_BOOK_IMPORTS.map((book, index) => ({
   publisher: book.publisher,
   sampleUrl: book.sampleUrl,
   price: book.price,
+  interiorImages: book.interiorImages,
+  sampleFormat: book.sampleFormat,
+  sampleFileUrl: book.sampleFileUrl,
+  sampleHtml: book.sampleHtml,
+  sampleUnits: book.sampleUnits,
 }));
 
 const sampleProceedings: Proceeding[] = [

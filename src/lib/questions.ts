@@ -1,4 +1,5 @@
 // Server-only visitor Q&A stored in Parse (class VisitorQuestion).
+import { unstable_cache } from "next/cache";
 import { config, query, textValue, writeHeaders, type ParseRecord } from "@/lib/parse";
 import { plainToRichHtml, sanitizeRichText } from "@/lib/richtext";
 
@@ -94,14 +95,22 @@ function toQuestion(record: ParseRecord): VisitorQuestion {
   };
 }
 
-export async function getApprovedQuestions(limit = 80): Promise<VisitorQuestion[]> {
-  const parameters = new URLSearchParams({
-    where: JSON.stringify({ $and: [{ isApproved: true }, { isDeleted: { $ne: true } }] }),
-    order: "-createdAt",
-    limit: String(limit),
-  });
-  const records = await query(CLASS, parameters);
-  return records.map(toQuestion);
+const fetchApprovedQuestions = unstable_cache(
+  async (limit: number) => {
+    const parameters = new URLSearchParams({
+      where: JSON.stringify({ $and: [{ isApproved: true }, { isDeleted: { $ne: true } }] }),
+      order: "-createdAt",
+      limit: String(limit),
+    });
+    const records = await query(CLASS, parameters);
+    return records.map(toQuestion);
+  },
+  ["approved-questions"],
+  { revalidate: 60, tags: ["questions"] },
+);
+
+export function getApprovedQuestions(limit = 80): Promise<VisitorQuestion[]> {
+  return fetchApprovedQuestions(limit);
 }
 
 export async function getApprovedQuestion(id: string): Promise<VisitorQuestion | null> {

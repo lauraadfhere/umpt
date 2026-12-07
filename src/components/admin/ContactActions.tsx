@@ -3,6 +3,7 @@
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { RichTextEditor } from "@/components/admin/RichTextEditor";
 
 export function ContactActions({ id, isHandled, subject }: { id: string; isHandled: boolean; subject: string }) {
   const t = useTranslations("dashboard.contacts");
@@ -75,19 +76,16 @@ export function ContactActions({ id, isHandled, subject }: { id: string; isHandl
       </div>
       {replyOpen ? (
         <div className="space-y-2">
-          <label htmlFor={`contact-reply-${id}`} className="block text-[13px] font-semibold text-text">
-            {t("replyLabel")}
-          </label>
-          <textarea
+          <RichTextEditor
             id={`contact-reply-${id}`}
+            label={t("replyLabel")}
+            placeholder={t("replyLabel")}
             value={reply}
-            onChange={(event) => {
-              setReply(event.target.value);
+            onChange={(html) => {
+              setReply(html);
               setReplySent(false);
             }}
-            maxLength={4000}
-            rows={5}
-            className="w-full border border-rule bg-white px-3 py-2 text-[14px] leading-6 text-text outline-none focus:border-link"
+            size="compact"
           />
           {replyError ? <p role="alert" className="text-[13px] text-new">{replyError}</p> : null}
           {replySent ? <p role="status" className="text-[13px] text-link">{t("replySent")}</p> : null}
@@ -118,7 +116,7 @@ export function ContactActions({ id, isHandled, subject }: { id: string; isHandl
                   setBusy("");
                 }
               }}
-              disabled={Boolean(busy) || !reply.trim()}
+              disabled={Boolean(busy) || !reply.replace(/<[^>]*>/g, "").trim()}
               className="bg-link px-3 py-2 text-[13px] font-semibold text-white hover:bg-link-hover disabled:opacity-60"
             >
               {busy === "reply" ? t("sendingReply") : t("sendReply")}

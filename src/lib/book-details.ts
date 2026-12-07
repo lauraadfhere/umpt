@@ -1,4 +1,4 @@
-import { textValue, type ParseRecord } from "@/lib/parse";
+import { fileUrl, textValue, type ParseRecord } from "@/lib/parse";
 
 /** Extended product metadata for the book detail page. */
 export type BookDetails = {
@@ -15,6 +15,16 @@ export type BookDetails = {
   sampleUrl: string;
   price: string;
   koboUrl?: string;
+  /** "Look inside" gallery image URLs, in display order. */
+  interiorImages: string[];
+  /** Uploaded free-preview format: "" | "pdf" | "epub". */
+  sampleFormat: string;
+  /** Truncated preview PDF (first pages only). */
+  sampleFileUrl: string;
+  /** Sanitized EPUB preview HTML (first sections only). */
+  sampleHtml: string;
+  /** How many pages/sections the preview contains. */
+  sampleUnits: string;
 };
 
 export const EMPTY_BOOK_DETAILS: BookDetails = {
@@ -29,7 +39,14 @@ export const EMPTY_BOOK_DETAILS: BookDetails = {
   publisher: "",
   sampleUrl: "",
   price: "",
+  interiorImages: [],
+  sampleFormat: "",
+  sampleFileUrl: "",
+  sampleHtml: "",
+  sampleUnits: "",
 };
+
+export const MAX_INTERIOR_IMAGES = 24;
 
 export type BookSeedExtended = {
   title: string;
@@ -58,6 +75,14 @@ export function parseBookDetails(record: ParseRecord, excerptFallback: string): 
     sampleUrl: textValue(record.sampleUrl) || textValue(record.readSampleUrl),
     price: textValue(record.price) || textValue(record.displayPrice),
     koboUrl: isSafeKoboPurchaseUrl(koboUrl) ? koboUrl : "",
+    interiorImages: (Array.isArray(record.interiorImages) ? record.interiorImages : [])
+      .map((entry) => fileUrl(entry) || textValue(entry))
+      .filter(Boolean)
+      .slice(0, MAX_INTERIOR_IMAGES),
+    sampleFormat: textValue(record.sampleFormat) === "pdf" || textValue(record.sampleFormat) === "epub" ? textValue(record.sampleFormat) : "",
+    sampleFileUrl: textValue(record.sampleFileUrl),
+    sampleHtml: textValue(record.sampleHtml),
+    sampleUnits: textValue(record.sampleUnits),
   };
 }
 
@@ -73,9 +98,11 @@ export function isSafeKoboPurchaseUrl(value: string) {
 
 export function detailsFromInput(raw: Record<string, unknown>, excerpt: string): BookDetails {
   const pick = (key: keyof BookDetails) => (typeof raw[key] === "string" ? raw[key].trim() : "");
+  const rawDescription = pick("description");
+  const descriptionEmpty = !rawDescription.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
   return {
     isbn: pick("isbn").slice(0, 32),
-    description: (pick("description") || excerpt).slice(0, 12000),
+    description: (descriptionEmpty ? excerpt : rawDescription).slice(0, 12000),
     pageCount: pick("pageCount").slice(0, 12),
     readingAge: pick("readingAge").slice(0, 40),
     language: pick("language").slice(0, 40) || "English",
@@ -86,6 +113,13 @@ export function detailsFromInput(raw: Record<string, unknown>, excerpt: string):
     sampleUrl: pick("sampleUrl").slice(0, 500),
     price: pick("price").slice(0, 32),
     koboUrl: pick("koboUrl").slice(0, 500),
+    interiorImages: Array.isArray(raw.interiorImages)
+      ? [...new Set(raw.interiorImages.map((entry) => (typeof entry === "string" ? entry.trim() : "")).filter(Boolean))].slice(0, MAX_INTERIOR_IMAGES)
+      : [],
+    sampleFormat: pick("sampleFormat") === "pdf" || pick("sampleFormat") === "epub" ? pick("sampleFormat") : "",
+    sampleFileUrl: pick("sampleFileUrl").slice(0, 500),
+    sampleHtml: pick("sampleHtml").slice(0, 80000),
+    sampleUnits: pick("sampleUnits").slice(0, 12),
   };
 }
 
@@ -104,5 +138,10 @@ export function detailsToParse(details: BookDetails) {
     sampleUrl: details.sampleUrl || undefined,
     price: details.price || undefined,
     koboUrl: details.koboUrl || undefined,
+    interiorImages: details.interiorImages,
+    sampleFormat: details.sampleFormat || undefined,
+    sampleFileUrl: details.sampleFileUrl || undefined,
+    sampleHtml: details.sampleHtml || undefined,
+    sampleUnits: details.sampleUnits || undefined,
   };
 }

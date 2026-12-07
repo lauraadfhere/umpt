@@ -1,6 +1,10 @@
 import { createVisitorQuestion, getApprovedQuestions, readQuestionInput } from "@/lib/questions";
 import { getReaderSession, normaliseReaderEmail } from "@/lib/reader-auth";
 import { requestReaderEmailVerification } from "@/lib/reader-email-verification";
+import { verifyHumanCheck } from "@/lib/human-check";
+import { getPublicSiteUrl } from "@/lib/branded-email";
+import { notifyPersonalReplies } from "@/lib/notifications";
+import { sanitizeRichText } from "@/lib/richtext";
 
 export async function GET() {
   try {
@@ -18,6 +22,11 @@ export async function POST(request: Request) {
     body = await request.json();
   } catch {
     return Response.json({ error: "Invalid request body." }, { status: 400 });
+  }
+
+  const { humanCheckToken, humanCheckAnswer } = body && typeof body === "object" ? (body as { humanCheckToken?: unknown; humanCheckAnswer?: unknown }) : {};
+  if (!verifyHumanCheck(humanCheckToken, humanCheckAnswer, "question")) {
+    return Response.json({ error: "HUMAN_CHECK_INVALID" }, { status: 400 });
   }
 
   const parsed = readQuestionInput(body);
@@ -52,6 +61,13 @@ export async function POST(request: Request) {
       ...parsed.input,
       askerName: name,
       askerEmail: email,
+    });
+    await notifyPersonalReplies({
+      kind: `New question: ${parsed.input.title}`,
+      name,
+      email,
+      detail: sanitizeRichText(parsed.input.bodyHtml).text,
+      link: new URL(`/${encodeURIComponent(parsed.input.locale ?? "en")}/questions`, getPublicSiteUrl()).toString(),
     });
     return Response.json({ id: result.id }, { status: 201 });
   } catch (error) {

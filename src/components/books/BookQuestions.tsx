@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDate } from "@/lib/format";
+import { HumanCheck } from "@/components/site/HumanCheck";
 
 type Question = {
   id: string;
@@ -17,6 +18,7 @@ type ReaderSession = { email: string; displayName: string };
 export function BookQuestions({ bookSlug }: { bookSlug: string }) {
   const t = useTranslations("books.questions");
   const tVerification = useTranslations("readerVerification");
+  const tHumanCheck = useTranslations("humanCheck");
   const locale = useLocale();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
@@ -28,6 +30,15 @@ export function BookQuestions({ bookSlug }: { bookSlug: string }) {
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
+  const [humanCheckToken, setHumanCheckToken] = useState("");
+  const [humanCheckAnswer, setHumanCheckAnswer] = useState("");
+  const [humanCheckVersion, setHumanCheckVersion] = useState(0);
+
+  function resetHumanCheck() {
+    setHumanCheckAnswer("");
+    setHumanCheckToken("");
+    setHumanCheckVersion((version) => version + 1);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -70,15 +81,28 @@ export function BookQuestions({ bookSlug }: { bookSlug: string }) {
       const response = await fetch("/api/book-questions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bookSlug, question: question.trim(), name: name.trim(), email: email.trim(), locale }),
+        body: JSON.stringify({
+          bookSlug,
+          question: question.trim(),
+          name: name.trim(),
+          email: email.trim(),
+          locale,
+          humanCheckToken,
+          humanCheckAnswer,
+        }),
       });
       const data = (await response.json()) as { error?: string; verificationRequired?: boolean };
       if (response.status === 202 && data.verificationRequired) {
+        resetHumanCheck();
         setStatus(tVerification("sent"));
         return;
       }
-      if (!response.ok) throw new Error(data.error || t("saveError"));
+      if (!response.ok) {
+        resetHumanCheck();
+        throw new Error(data.error === "HUMAN_CHECK_INVALID" ? tHumanCheck("invalid") : data.error || t("saveError"));
+      }
       setQuestion("");
+      resetHumanCheck();
       setFormOpen(false);
       setStatus(t("submitted"));
     } catch (error) {
@@ -148,8 +172,16 @@ export function BookQuestions({ bookSlug }: { bookSlug: string }) {
             <label htmlFor={`book-question-body-${bookSlug}`} className="mb-1 block text-[12px] font-semibold text-text">{t("questionLabel")}</label>
             <textarea id={`book-question-body-${bookSlug}`} value={question} onChange={(event) => setQuestion(event.target.value)} rows={4} maxLength={2000} required className="w-full border border-rule bg-white px-3 py-2 text-[13px] outline-none focus:border-link" />
           </div>
+          <HumanCheck
+            key={humanCheckVersion}
+            scope="question"
+            token={humanCheckToken}
+            answer={humanCheckAnswer}
+            onTokenChange={setHumanCheckToken}
+            onAnswerChange={setHumanCheckAnswer}
+          />
           <p className="text-[12px] text-muted">{t("moderationNote")}</p>
-          <button type="submit" disabled={busy} className="min-h-10 bg-link px-4 py-2 text-[13px] font-semibold text-white hover:bg-link-hover disabled:opacity-60">
+          <button type="submit" disabled={busy || !humanCheckToken || humanCheckAnswer.length !== 6} className="min-h-10 bg-link px-4 py-2 text-[13px] font-semibold text-white hover:bg-link-hover disabled:opacity-60">
             {busy ? t("sending") : t("submit")}
           </button>
         </form>

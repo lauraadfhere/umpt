@@ -1,4 +1,5 @@
 // Server-only book questions and administrator answers stored in Parse.
+import { unstable_cache } from "next/cache";
 import { config, query, textValue, writeHeaders, type ParseRecord } from "@/lib/parse";
 
 const CLASS = "BookQuestion";
@@ -46,14 +47,22 @@ async function queryBookQuestions(where: unknown, limit = 200): Promise<ParseRec
   return query(CLASS, parameters);
 }
 
-export async function getApprovedBookQuestions(bookSlug: string): Promise<BookQuestion[]> {
-  const records = await queryBookQuestions({
-    $and: [{ bookSlug }, { isApproved: true }, { isDeleted: { $ne: true } }],
-  });
-  return records
-    .map(toBookQuestion)
-    .filter((item) => item.question && item.answer)
-    .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
+const fetchApprovedBookQuestions = unstable_cache(
+  async (bookSlug: string) => {
+    const records = await queryBookQuestions({
+      $and: [{ bookSlug }, { isApproved: true }, { isDeleted: { $ne: true } }],
+    });
+    return records
+      .map(toBookQuestion)
+      .filter((item) => item.question && item.answer)
+      .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
+  },
+  ["approved-book-questions"],
+  { revalidate: 60, tags: ["book-questions"] },
+);
+
+export function getApprovedBookQuestions(bookSlug: string): Promise<BookQuestion[]> {
+  return fetchApprovedBookQuestions(bookSlug);
 }
 
 export async function createBookQuestion(input: {

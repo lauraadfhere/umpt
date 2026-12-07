@@ -4,7 +4,7 @@ const CODE_CHARACTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const CODE_LENGTH = 6;
 const TOKEN_LIFETIME_MS = 5 * 60 * 1000;
 
-export type HumanCheckScope = "contact" | "comment";
+export type HumanCheckScope = "contact" | "comment" | "question";
 
 function signingSecret() {
   return process.env.HUMAN_CHECK_SECRET || process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || process.env.PARSE_REST_KEY || "";

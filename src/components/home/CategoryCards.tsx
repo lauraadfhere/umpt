@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { HOME_CATEGORIES } from "@/lib/home-categories";
-import { CategoryIcon } from "@/components/home/CategoryIcon";
+import { CategoryArt } from "@/components/home/CategoryArt";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 
 export function CategoryCards() {
@@ -61,20 +61,14 @@ export function CategoryCards() {
             <Link
               key={category.key}
               href={{ pathname: "/posts", query: { category: category.key } }}
-              className="relative flex aspect-[3/4] w-[min(42vw,168px)] shrink-0 snap-start flex-col overflow-hidden text-white sm:w-[min(28vw,168px)] md:min-w-0 md:w-[calc((100%)/7)]"
-              style={{ backgroundColor: category.color }}
+              className="group relative flex aspect-[3/4] w-[min(42vw,168px)] shrink-0 snap-start flex-col overflow-hidden border border-rule bg-white text-text sm:w-[min(28vw,168px)] md:min-w-0 md:w-[calc((100%)/7)]"
             >
-              <span
-                className="pointer-events-none absolute left-1/2 bottom-[-18%] size-[130%] -translate-x-1/2 rounded-full"
-                style={{ background: `radial-gradient(circle at 50% 40%, ${category.bubble}, transparent 68%)` }}
-                aria-hidden
-              />
               <span className="relative z-[1] px-3 pt-4 pb-2">
                 <span className="block text-[17px] leading-tight font-bold italic tracking-tight sm:text-[18px]">{t(`${category.key}.name`)}</span>
-                <span className="mt-1 block truncate text-[11px] leading-snug text-white/90 sm:text-[12px]">{t(`${category.key}.subtitle`)}</span>
+                <span className="mt-1 block truncate text-[11px] leading-snug text-muted sm:text-[12px]">{t(`${category.key}.subtitle`)}</span>
               </span>
-              <span className="relative z-[1] mt-auto flex flex-1 items-center justify-center pb-6">
-                <CategoryIcon categoryKey={category.key} className="size-[72px] text-white/95 sm:size-[84px]" />
+              <span className="relative z-[1] mt-auto flex flex-1 items-stretch px-3 pb-4">
+                <CategoryArt categoryKey={category.key} color="#ffffff" className="h-full w-full text-text transition duration-300 group-hover:scale-[1.06]" />
               </span>
             </Link>
           ))}

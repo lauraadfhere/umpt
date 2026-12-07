@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { isAdmin, isSameOriginRequest } from "@/lib/admin-auth";
 import { deleteComment, setCommentApproval } from "@/lib/comments";
 
@@ -26,6 +27,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   try {
     await setCommentApproval(id, isApproved);
+    revalidateTag("comments", "max");
     return Response.json({ ok: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to update the comment.";
@@ -42,6 +44,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
   try {
     await deleteComment(id);
+    revalidateTag("comments", "max");
     return Response.json({ ok: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to delete the comment.";

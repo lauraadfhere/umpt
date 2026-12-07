@@ -172,13 +172,34 @@
       "viewAll": "All categories",
       "pages": "Category pages",
       "page": "Page {n}",
-      "technology": { "name": "Technology", "subtitle": "Computing & digital systems" },
-      "entertainment": { "name": "Entertainment", "subtitle": "Media, culture & play" },
-      "science": { "name": "Science", "subtitle": "Research & discovery" },
-      "business": { "name": "Business", "subtitle": "Markets & organizations" },
-      "health": { "name": "Health", "subtitle": "Wellbeing & medicine" },
-      "education": { "name": "Education", "subtitle": "Learning & teaching" },
-      "arts": { "name": "Arts", "subtitle": "Creative practice" }
+      "technology": {
+        "name": "Technology",
+        "subtitle": "Computing & digital systems"
+      },
+      "entertainment": {
+        "name": "Entertainment",
+        "subtitle": "Media, culture & play"
+      },
+      "science": {
+        "name": "Science",
+        "subtitle": "Research & discovery"
+      },
+      "business": {
+        "name": "Business",
+        "subtitle": "Markets & organizations"
+      },
+      "health": {
+        "name": "Health",
+        "subtitle": "Wellbeing & medicine"
+      },
+      "education": {
+        "name": "Education",
+        "subtitle": "Learning & teaching"
+      },
+      "arts": {
+        "name": "Arts",
+        "subtitle": "Creative practice"
+      }
     }
   },
   "categoriesPage": {
@@ -261,7 +282,15 @@
       "buyOnKobo": "Buy on Kobo",
       "priceNote": "to buy",
       "noBuyLink": "Purchase link is not set yet.",
-      "purchaseDisclaimer": "You will leave MARKET to complete your purchase on the store website."
+      "purchaseDisclaimer": "You will leave MARKET to complete your purchase on the store website.",
+      "interiorTitle": "Look inside",
+      "interiorAlt": "Interior page {n} of {title}",
+      "previewTitle": "Free preview",
+      "previewHint": "Read the opening pages below — get the full book to keep reading.",
+      "previewPages": "First {count} pages — get the full book to keep reading.",
+      "previewSections": "First {count} sections — get the full book to keep reading.",
+      "previewFrameTitle": "Sample pages of {title}",
+      "previewEnd": "That’s the end of the free preview."
     },
     "reviews": {
       "sectionTitle": "Reader reviews",
@@ -640,7 +669,25 @@
       "importing": "Importing…",
       "importDone": "Added {created} book(s). Skipped {skipped} existing.",
       "importError": "Unable to import books.",
-      "moderateReviews": "Moderate reviews"
+      "moderateReviews": "Moderate reviews",
+      "interiorTitle": "Interior images",
+      "interiorHint": "Upload photos of the inside pages. They appear in the “Look inside” gallery on the public book page; order them with the arrows.",
+      "interiorUpload": "Upload interior images",
+      "interiorUploading": "Uploading…",
+      "interiorEmpty": "No interior images yet.",
+      "interiorAlt": "Interior image {n}",
+      "interiorMoveUp": "Move earlier",
+      "interiorMoveDown": "Move later",
+      "interiorRemove": "Remove image",
+      "sampleFileTitle": "Free preview (PDF / EPUB)",
+      "sampleFileHint": "Upload a PDF or EPUB — only the first 5 pages or sections are published as the preview, followed by the buy link.",
+      "sampleUpload": "Upload sample file",
+      "sampleUploading": "Building preview…",
+      "sampleReadyPdf": "Preview ready — first {count} pages (PDF)",
+      "sampleReadyEpub": "Preview ready — first {count} sections (EPUB)",
+      "sampleView": "View preview file",
+      "sampleRemove": "Remove preview",
+      "sampleEmpty": "No preview uploaded yet."
     },
     "projects": {
       "listTitle": "Projects & Research",
@@ -873,7 +920,14 @@
       "deleteConfirm": "Delete the message “{subject}”? This cannot be undone.",
       "updateError": "Unable to update the message.",
       "deleteError": "Unable to delete the message.",
-      "networkError": "Unable to reach the server."
+      "networkError": "Unable to reach the server.",
+      "personalRepliesTitle": "Personal Replies",
+      "personalRepliesHint": "Get an email at this address whenever a reader sends a contact message, comment or question.",
+      "personalRepliesLabel": "Notification email",
+      "personalRepliesSave": "Save",
+      "personalRepliesSaving": "Saving…",
+      "personalRepliesSaved": "Saved — notifications will go to this address.",
+      "personalRepliesError": "Unable to save the email address."
     },
     "profile": {
       "title": "Author profile",
@@ -1088,7 +1142,11 @@
       "dateUnknown": "Date unavailable",
       "sizeUnknown": "Size unavailable",
       "refresh": "Refresh backup list",
-      "limitations": "Coverage limits: Parse accounts, sessions, and system classes are excluded; file binaries and relation membership are not included. Referenced file URLs remain in records but may not work if the files are unavailable. Restore requires PARSE_MASTER_KEY and may partially complete if Parse rejects a batch; rerunning the same archive is safe for already-mapped records."
+      "limitations": "Coverage limits: Parse accounts, sessions, and system classes are excluded; file binaries and relation membership are not included. Referenced file URLs remain in records but may not work if the files are unavailable. Restore requires PARSE_MASTER_KEY and may partially complete if Parse rejects a batch; rerunning the same archive is safe for already-mapped records.",
+      "colName": "Backup",
+      "colProvider": "Destination",
+      "colDate": "Uploaded",
+      "colSize": "Size"
     }
   },
   "highlights": {
@@ -1374,5 +1432,42 @@
   "scroll": {
     "top": "Back to top",
     "bottom": "Jump to bottom"
+  },
+  "account": {
+    "title": "Reader account",
+    "subtitle": "Sign in or create an account with your email and a password — no email confirmation needed.",
+    "home": "Home",
+    "searchPlaceholder": "Search…",
+    "searchSubmit": "Search",
+    "signIn": "Sign in",
+    "account": "Account",
+    "createAccount": "Create account",
+    "email": "Email address",
+    "displayName": "Display name (optional)",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "noEmailNeeded": "Password sign-in replaces the email verification link — you can sign in and change your password anytime.",
+    "signingIn": "Signing in…",
+    "creating": "Creating account…",
+    "signedInAs": "Signed in as {email}",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "changePasswordTitle": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "update": "Update password",
+    "updating": "Updating…",
+    "updated": "Password updated.",
+    "passwordMismatch": "The new passwords do not match.",
+    "networkError": "Network error. Please try again.",
+    "activityTitle": "Your comments & replies",
+    "activityHint": "Edit or withdraw comments awaiting review. Published ones open on their post.",
+    "replyBadge": "Reply",
+    "statTotal": "Comments",
+    "statPublished": "Published",
+    "statPending": "Awaiting review",
+    "statReplies": "Replies",
+    "viewHub": "Open full reader space"
   }
 }

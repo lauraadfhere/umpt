@@ -1,4 +1,5 @@
 // Server-only comment reads and moderation against the shared Parse Comment class.
+import { unstable_cache } from "next/cache";
 import type { PostSummary } from "@/lib/posts";
 import { MOCK_ROOT_COMMENTS_PER_POST } from "@/lib/mock-comments";
 import { config, query, textValue, writeHeaders, type ParseRecord } from "@/lib/parse";
@@ -63,22 +64,30 @@ function toComment(record: ParseRecord): Comment {
   };
 }
 
-export async function getComments({ slug, postId }: { slug: string; postId?: string }): Promise<Comment[]> {
-  const postReference = postId ? [{ articleSlug: slug }, { articleId: postId }] : [{ articleSlug: slug }];
-  const parameters = new URLSearchParams({
-    where: JSON.stringify({ $and: [{ $or: postReference }, { isApproved: true }, { isDeleted: { $ne: true } }] }),
-    order: "-createdAt",
-    limit: "100",
-  });
-  const records = await query(COMMENT_CLASS, parameters);
-  const profileSlugs = await getReaderProfileSlugsByEmail(records.map((record) => textValue(record.userEmail)));
-  const comments = records.map((record) => ({
-    ...toComment(record),
-    readerProfileSlug: profileSlugs.get(textValue(record.userEmail).toLowerCase()) ?? null,
-  }));
-  const roots = comments.filter((item) => !item.parentId).sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
-  const replies = comments.filter((item) => item.parentId).sort((a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? ""));
-  return [...roots, ...replies];
+const fetchApprovedComments = unstable_cache(
+  async (slug: string, postId?: string) => {
+    const postReference = postId ? [{ articleSlug: slug }, { articleId: postId }] : [{ articleSlug: slug }];
+    const parameters = new URLSearchParams({
+      where: JSON.stringify({ $and: [{ $or: postReference }, { isApproved: true }, { isDeleted: { $ne: true } }] }),
+      order: "-createdAt",
+      limit: "100",
+    });
+    const records = await query(COMMENT_CLASS, parameters);
+    const profileSlugs = await getReaderProfileSlugsByEmail(records.map((record) => textValue(record.userEmail)));
+    const comments = records.map((record) => ({
+      ...toComment(record),
+      readerProfileSlug: profileSlugs.get(textValue(record.userEmail).toLowerCase()) ?? null,
+    }));
+    const roots = comments.filter((item) => !item.parentId).sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
+    const replies = comments.filter((item) => item.parentId).sort((a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? ""));
+    return [...roots, ...replies];
+  },
+  ["approved-comments"],
+  { revalidate: 60, tags: ["comments"] },
+);
+
+export function getComments({ slug, postId }: { slug: string; postId?: string }): Promise<Comment[]> {
+  return fetchApprovedComments(slug, postId);
 }
 
 export async function createApprovedComment(input: {

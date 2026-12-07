@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { isAdmin, isSameOriginRequest } from "@/lib/admin-auth";
 import { deleteBookQuestion, saveBookQuestionAnswer } from "@/lib/book-questions";
 
@@ -30,6 +31,7 @@ export async function PATCH(request: Request, { params }: Params) {
   const { id } = await params;
   try {
     await saveBookQuestionAnswer(id, input.answer, input.isApproved);
+    revalidateTag("book-questions", "max");
     return Response.json({ ok: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to save the answer.";
@@ -44,6 +46,7 @@ export async function DELETE(request: Request, { params }: Params) {
   const { id } = await params;
   try {
     await deleteBookQuestion(id);
+    revalidateTag("book-questions", "max");
     return Response.json({ ok: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to delete the question.";

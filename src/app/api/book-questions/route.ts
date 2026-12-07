@@ -3,6 +3,9 @@ import { isSameOriginRequest } from "@/lib/admin-auth";
 import { getBookBySlug } from "@/lib/catalog";
 import { getReaderSession, normaliseReaderEmail } from "@/lib/reader-auth";
 import { requestReaderEmailVerification } from "@/lib/reader-email-verification";
+import { verifyHumanCheck } from "@/lib/human-check";
+import { getPublicSiteUrl } from "@/lib/branded-email";
+import { notifyPersonalReplies } from "@/lib/notifications";
 
 export async function GET(request: Request) {
   const bookSlug = new URL(request.url).searchParams.get("bookSlug")?.trim() ?? "";
@@ -25,6 +28,11 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid request body." }, { status: 400 });
   }
 
+  const { humanCheckToken, humanCheckAnswer } = body && typeof body === "object" ? (body as { humanCheckToken?: unknown; humanCheckAnswer?: unknown }) : {};
+  if (!verifyHumanCheck(humanCheckToken, humanCheckAnswer, "question")) {
+    return Response.json({ error: "HUMAN_CHECK_INVALID" }, { status: 400 });
+  }
+
   const parsed = readBookQuestionInput(body);
   if ("error" in parsed) return Response.json({ error: parsed.error }, { status: 400 });
   if (!(await getBookBySlug(parsed.bookSlug))) return Response.json({ error: "Book not found." }, { status: 404 });
@@ -44,10 +52,18 @@ export async function POST(request: Request) {
   }
 
   try {
+    const askerName = parsed.name || session.displayName || email.split("@")[0] || "Reader";
     const result = await createBookQuestion({
       ...parsed,
-      name: parsed.name || session.displayName || email.split("@")[0] || "Reader",
+      name: askerName,
       email,
+    });
+    await notifyPersonalReplies({
+      kind: `New book question on “${parsed.bookSlug}”`,
+      name: askerName,
+      email,
+      detail: parsed.question,
+      link: new URL(`/${encodeURIComponent(parsed.locale ?? "en")}/books/${encodeURIComponent(parsed.bookSlug)}`, getPublicSiteUrl()).toString(),
     });
     return Response.json(result, { status: 201 });
   } catch (error) {

@@ -24,7 +24,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!rawReply || rawReply.length > MAX_REPLY_LENGTH) {
     return Response.json({ error: "Enter a reply within the allowed length." }, { status: 400 });
   }
-  const { text } = sanitizeRichText(rawReply);
+  const { text, html } = sanitizeRichText(rawReply);
   if (!text || text.length > MAX_REPLY_LENGTH) {
     return Response.json({ error: "Enter a reply within the allowed length." }, { status: 400 });
   }
@@ -35,7 +35,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)) {
       return Response.json({ error: "This contact message has no valid reply address." }, { status: 422 });
     }
-    const email = await contactReplyEmail(contact.locale, contact.name, contact.subject, text);
+    const email = await contactReplyEmail(contact.locale, contact.name, contact.subject, { text, html });
     await sendTransactionalEmail({ to: contact.email, ...email });
     return Response.json({ sent: true }, { status: 201 });
   } catch (error) {

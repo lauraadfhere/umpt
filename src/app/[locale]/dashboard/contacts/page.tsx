@@ -5,7 +5,9 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { getContactMessages, type ContactMessage } from "@/lib/contact";
 import { formatDate } from "@/lib/format";
 import { ContactActions } from "@/components/admin/ContactActions";
+import { PersonalRepliesCard } from "@/components/admin/PersonalRepliesCard";
 import { DashboardShell } from "@/components/admin/DashboardShell";
+import { getPersonalRepliesEmailUncached } from "@/lib/notifications";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ status?: string }> };
 
@@ -25,8 +27,9 @@ export default async function DashboardContactsPage({ params, searchParams }: Pr
 
   let messages: ContactMessage[] = [];
   let error = "";
+  let personalRepliesEmail = "";
   try {
-    messages = await getContactMessages();
+    [messages, personalRepliesEmail] = await Promise.all([getContactMessages(), getPersonalRepliesEmailUncached()]);
   } catch (caught) {
     error = caught instanceof Error ? caught.message : t("loadError");
   }
@@ -41,6 +44,7 @@ export default async function DashboardContactsPage({ params, searchParams }: Pr
 
   return (
     <DashboardShell active="contacts" title={t("title")}>
+      <PersonalRepliesCard initialEmail={personalRepliesEmail} />
       <p className="mb-6 max-w-2xl text-[14px] text-muted">{unread === 0 ? t("noneNew") : t("newCount", { count: unread })}</p>
 
       {error && (

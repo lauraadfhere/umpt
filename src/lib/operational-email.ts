@@ -193,18 +193,21 @@ export async function contactAcknowledgementEmail(locale: string | null | undefi
   };
 }
 
-export async function contactReplyEmail(locale: string | null | undefined, name: string, subject: string, reply: string) {
+export async function contactReplyEmail(locale: string | null | undefined, name: string, subject: string, reply: { text: string; html: string }) {
   const copy = COPY[emailLocale(locale)];
   const safeName = name.trim() || "Reader";
   const safeSubject = emailSubject(subject) || copy.contactReplyHeading;
   const intro = interpolate(copy.contactReplyIntro, { name: safeName, subject: safeSubject });
+  const replyBlock = reply.html
+    ? `<div style="margin:20px 0;padding:14px 16px;background:#f5f5f5;border:1px solid #d8d8d8;font-size:15px;line-height:1.7;color:#202020">${reply.html}</div>`
+    : quotedMessage(reply.text);
   return {
     subject: interpolate(copy.contactReplySubject, { subject: safeSubject }),
-    text: `${intro}\n\n${copy.replyBelow}:\n${reply}\n\n${copy.ignore}`,
+    text: `${intro}\n\n${copy.replyBelow}:\n${reply.text}\n\n${copy.ignore}`,
     html: await brandedEmail(
       emailLocale(locale),
       copy.contactReplyHeading,
-      `${paragraph(intro)}<h2 style="margin:22px 0 10px;font-size:16px;color:#050505">${copy.replyBelow}</h2>${quotedMessage(reply)}${paragraph(copy.ignore)}`,
+      `${paragraph(intro)}<h2 style="margin:22px 0 10px;font-size:16px;color:#050505">${copy.replyBelow}</h2>${replyBlock}${paragraph(copy.ignore)}`,
     ),
   };
 }

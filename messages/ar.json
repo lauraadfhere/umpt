@@ -172,13 +172,34 @@
       "viewAll": "كل الفئات",
       "pages": "صفحات الفئات",
       "page": "الصفحة {n}",
-      "technology": { "name": "التكنولوجيا", "subtitle": "الحوسبة والأنظمة الرقمية" },
-      "entertainment": { "name": "الترفيه", "subtitle": "الإعلام والثقافة والترفيه" },
-      "science": { "name": "العلوم", "subtitle": "البحث والاكتشاف" },
-      "business": { "name": "الأعمال", "subtitle": "الأسواق والمنظمات" },
-      "health": { "name": "الصحة", "subtitle": "العافية والطب" },
-      "education": { "name": "التعليم", "subtitle": "التعلم والتدريس" },
-      "arts": { "name": "الفنون", "subtitle": "الممارسة الإبداعية" }
+      "technology": {
+        "name": "التكنولوجيا",
+        "subtitle": "الحوسبة والأنظمة الرقمية"
+      },
+      "entertainment": {
+        "name": "الترفيه",
+        "subtitle": "الإعلام والثقافة والترفيه"
+      },
+      "science": {
+        "name": "العلوم",
+        "subtitle": "البحث والاكتشاف"
+      },
+      "business": {
+        "name": "الأعمال",
+        "subtitle": "الأسواق والمنظمات"
+      },
+      "health": {
+        "name": "الصحة",
+        "subtitle": "العافية والطب"
+      },
+      "education": {
+        "name": "التعليم",
+        "subtitle": "التعلم والتدريس"
+      },
+      "arts": {
+        "name": "الفنون",
+        "subtitle": "الممارسة الإبداعية"
+      }
     }
   },
   "categoriesPage": {
@@ -261,7 +282,15 @@
       "buyOnKobo": "اشترِ من Kobo",
       "priceNote": "للشراء",
       "noBuyLink": "لم يُضبط رابط الشراء بعد.",
-      "purchaseDisclaimer": "ستغادر MARKET لإتمام الشراء على موقع المتجر."
+      "purchaseDisclaimer": "ستغادر MARKET لإتمام الشراء على موقع المتجر.",
+      "interiorTitle": "ألقِ نظرة داخل الكتاب",
+      "interiorAlt": "الصفحة الداخلية {n} من {title}",
+      "previewTitle": "معاينة مجانية",
+      "previewHint": "اقرأ الصفحات الأولى أدناه — اشترِ الكتاب الكامل لمواصلة القراءة.",
+      "previewPages": "أول {count} صفحات — اشترِ الكتاب الكامل لمواصلة القراءة.",
+      "previewSections": "أول {count} أقسام — اشترِ الكتاب الكامل لمواصلة القراءة.",
+      "previewFrameTitle": "صفحات عينة من {title}",
+      "previewEnd": "انتهت المعاينة المجانية."
     },
     "reviews": {
       "sectionTitle": "مراجعات القرّاء"
@@ -618,7 +647,25 @@
       "importing": "Importing…",
       "importDone": "Added {created} book(s). Skipped {skipped} existing.",
       "importError": "Unable to import books.",
-      "moderateReviews": "Moderate reviews"
+      "moderateReviews": "Moderate reviews",
+      "interiorTitle": "صور داخلية",
+      "interiorHint": "ارفع صورًا للصفحات الداخلية. تظهر في معرض «ألقِ نظرة داخل الكتاب» في الصفحة العامة للكتاب؛ رتّبها بالأسهم.",
+      "interiorUpload": "رفع صور داخلية",
+      "interiorUploading": "جارٍ الرفع…",
+      "interiorEmpty": "لا توجد صور داخلية بعد.",
+      "interiorAlt": "صورة داخلية {n}",
+      "interiorMoveUp": "نقل للأمام",
+      "interiorMoveDown": "نقل للخلف",
+      "interiorRemove": "حذف الصورة",
+      "sampleFileTitle": "معاينة مجانية (PDF / EPUB)",
+      "sampleFileHint": "ارفع ملف PDF أو EPUB — تُنشر أول 5 صفحات أو أقسام فقط كمعاينة، متبوعة برابط الشراء.",
+      "sampleUpload": "رفع ملف المعاينة",
+      "sampleUploading": "جارٍ إنشاء المعاينة…",
+      "sampleReadyPdf": "المعاينة جاهزة — أول {count} صفحات (PDF)",
+      "sampleReadyEpub": "المعاينة جاهزة — أول {count} أقسام (EPUB)",
+      "sampleView": "عرض ملف المعاينة",
+      "sampleRemove": "إزالة المعاينة",
+      "sampleEmpty": "لا توجد معاينة بعد."
     },
     "projects": {
       "listTitle": "المشاريع والبحث",
@@ -846,7 +893,14 @@
       "deleteConfirm": "Delete the message “{subject}”? This cannot be undone.",
       "updateError": "Unable to update the message.",
       "deleteError": "Unable to delete the message.",
-      "networkError": "Unable to reach the server."
+      "networkError": "Unable to reach the server.",
+      "personalRepliesTitle": "الردود الشخصية",
+      "personalRepliesHint": "استقبل بريدًا على هذا العنوان عندما يرسل قارئ رسالة اتصال أو تعليقًا أو سؤالًا.",
+      "personalRepliesLabel": "بريد الإشعارات",
+      "personalRepliesSave": "حفظ",
+      "personalRepliesSaving": "جارٍ الحفظ…",
+      "personalRepliesSaved": "تم الحفظ — ستصل الإشعارات إلى هذا العنوان.",
+      "personalRepliesError": "تعذر حفظ عنوان البريد الإلكتروني."
     },
     "profile": {
       "title": "ملف المؤلف",
@@ -1061,7 +1115,11 @@
       "dateUnknown": "التاريخ غير متاح",
       "sizeUnknown": "الحجم غير متاح",
       "refresh": "تحديث قائمة النسخ",
-      "limitations": "حدود التغطية: لا تشمل النسخة حسابات Parse أو الجلسات أو فئات النظام، كما لا تشمل الملفات الثنائية أو عضوية العلاقات. تبقى روابط الملفات في السجلات لكنها قد لا تعمل إذا كانت الملفات غير متاحة. تتطلب الاستعادة PARSE_MASTER_KEY وقد تكتمل جزئيًا إذا رفض Parse دفعة؛ إعادة تشغيل الأرشيف نفسه آمنة للسجلات المرتبطة مسبقًا."
+      "limitations": "حدود التغطية: لا تشمل النسخة حسابات Parse أو الجلسات أو فئات النظام، كما لا تشمل الملفات الثنائية أو عضوية العلاقات. تبقى روابط الملفات في السجلات لكنها قد لا تعمل إذا كانت الملفات غير متاحة. تتطلب الاستعادة PARSE_MASTER_KEY وقد تكتمل جزئيًا إذا رفض Parse دفعة؛ إعادة تشغيل الأرشيف نفسه آمنة للسجلات المرتبطة مسبقًا.",
+      "colName": "النسخة الاحتياطية",
+      "colProvider": "الوجهة",
+      "colDate": "تاريخ الرفع",
+      "colSize": "الحجم"
     }
   },
   "highlights": {
@@ -1333,5 +1391,42 @@
   "scroll": {
     "top": "العودة إلى الأعلى",
     "bottom": "الانتقال إلى الأسفل"
+  },
+  "account": {
+    "title": "حساب القارئ",
+    "subtitle": "سجّل الدخول أو أنشئ حسابًا ببريدك الإلكتروني وكلمة مرور — دون تأكيد عبر البريد.",
+    "home": "الرئيسية",
+    "searchPlaceholder": "ابحث…",
+    "searchSubmit": "بحث",
+    "signIn": "تسجيل الدخول",
+    "account": "الحساب",
+    "createAccount": "إنشاء حساب",
+    "email": "البريد الإلكتروني",
+    "displayName": "الاسم الظاهر (اختياري)",
+    "password": "كلمة المرور",
+    "passwordHint": "8 أحرف على الأقل.",
+    "noEmailNeeded": "تسجيل الدخول بكلمة المرور يغني عن رابط التحقق بالبريد — يمكنك الدخول وتغيير كلمة مرورك في أي وقت.",
+    "signingIn": "جارٍ تسجيل الدخول…",
+    "creating": "جارٍ إنشاء الحساب…",
+    "signedInAs": "مسجّل الدخول باسم {email}",
+    "signOut": "تسجيل الخروج",
+    "signingOut": "جارٍ تسجيل الخروج…",
+    "changePasswordTitle": "تغيير كلمة المرور",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirmPassword": "تأكيد كلمة المرور الجديدة",
+    "update": "تحديث كلمة المرور",
+    "updating": "جارٍ التحديث…",
+    "updated": "تم تحديث كلمة المرور.",
+    "passwordMismatch": "كلمتا المرور الجديدتان غير متطابقتين.",
+    "networkError": "خطأ في الشبكة. حاول مرة أخرى.",
+    "activityTitle": "تعليقاتك وردودك",
+    "activityHint": "عدّل أو اسحب التعليقات التي تنتظر المراجعة. المنشورة تُفتح على منشورها.",
+    "replyBadge": "رد",
+    "statTotal": "التعليقات",
+    "statPublished": "منشورة",
+    "statPending": "قيد المراجعة",
+    "statReplies": "ردود",
+    "viewHub": "فتح مساحة القارئ الكاملة"
   }
 }

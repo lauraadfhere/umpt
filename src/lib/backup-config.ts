@@ -44,6 +44,31 @@ export async function getBackupCredentials(): Promise<BackupCredentials> {
   return record ? storedCredentials(record) : { ...EMPTY_BACKUP_CREDENTIALS };
 }
 
+function envR2Credentials(): Partial<BackupCredentials> | null {
+  const accountId = (process.env.R2_ACCOUNT_ID ?? "").trim();
+  const endpoint = (process.env.R2_ENDPOINT ?? "").trim() || (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : "");
+  const bucket = (process.env.R2_BUCKET ?? "").trim();
+  const accessKeyId = (process.env.R2_ACCESS_KEY_ID ?? "").trim();
+  const secretAccessKey = (process.env.R2_SECRET_ACCESS_KEY ?? "").trim();
+  if (!endpoint || !bucket || !accessKeyId || !secretAccessKey) return null;
+  return {
+    s3Endpoint: endpoint,
+    s3Bucket: bucket,
+    s3Region: (process.env.R2_REGION ?? "").trim() || "auto",
+    s3AccessKeyId: accessKeyId,
+    s3SecretAccessKey: secretAccessKey,
+    s3Prefix: (process.env.R2_PREFIX ?? "").trim() || EMPTY_BACKUP_CREDENTIALS.s3Prefix,
+  };
+}
+
+// Stored admin settings win; when no S3 destination is stored, R2_* env vars provide the default.
+export async function resolvedBackupCredentials(): Promise<BackupCredentials> {
+  const stored = await getBackupCredentials();
+  if (stored.s3Endpoint || stored.s3Bucket || stored.s3AccessKeyId || stored.s3SecretAccessKey) return stored;
+  const env = envR2Credentials();
+  return env ? { ...stored, ...env } : stored;
+}
+
 export function publicBackupSettings(credentials: BackupCredentials): BackupPublicSettings {
   return {
     encryptionConfigured: isBackupEncryptionConfigured(),
@@ -59,7 +84,7 @@ export function publicBackupSettings(credentials: BackupCredentials): BackupPubl
 }
 
 export async function getPublicBackupSettings() {
-  return publicBackupSettings(await getBackupCredentials());
+  return publicBackupSettings(await resolvedBackupCredentials());
 }
 
 function text(value: unknown, fallback: string, field: string, maxLength: number) {

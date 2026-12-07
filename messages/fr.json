@@ -172,13 +172,34 @@
       "viewAll": "Toutes les catégories",
       "pages": "Pages de catégories",
       "page": "Page {n}",
-      "technology": { "name": "Technologie", "subtitle": "Informatique et systèmes numériques" },
-      "entertainment": { "name": "Divertissement", "subtitle": "Médias, culture et loisirs" },
-      "science": { "name": "Science", "subtitle": "Recherche et découverte" },
-      "business": { "name": "Entreprise", "subtitle": "Marchés et organisations" },
-      "health": { "name": "Santé", "subtitle": "Bien-être et médecine" },
-      "education": { "name": "Éducation", "subtitle": "Apprentissage et enseignement" },
-      "arts": { "name": "Arts", "subtitle": "Pratique créative" }
+      "technology": {
+        "name": "Technologie",
+        "subtitle": "Informatique et systèmes numériques"
+      },
+      "entertainment": {
+        "name": "Divertissement",
+        "subtitle": "Médias, culture et loisirs"
+      },
+      "science": {
+        "name": "Science",
+        "subtitle": "Recherche et découverte"
+      },
+      "business": {
+        "name": "Entreprise",
+        "subtitle": "Marchés et organisations"
+      },
+      "health": {
+        "name": "Santé",
+        "subtitle": "Bien-être et médecine"
+      },
+      "education": {
+        "name": "Éducation",
+        "subtitle": "Apprentissage et enseignement"
+      },
+      "arts": {
+        "name": "Arts",
+        "subtitle": "Pratique créative"
+      }
     }
   },
   "categoriesPage": {
@@ -261,7 +282,15 @@
       "buyOnKobo": "Acheter sur Kobo",
       "priceNote": "à l'achat",
       "noBuyLink": "Lien d'achat non défini.",
-      "purchaseDisclaimer": "Vous quitterez MARKET pour effectuer votre achat sur la boutique."
+      "purchaseDisclaimer": "Vous quitterez MARKET pour effectuer votre achat sur la boutique.",
+      "interiorTitle": "Feuilleter",
+      "interiorAlt": "Page intérieure {n} de {title}",
+      "previewTitle": "Aperçu gratuit",
+      "previewHint": "Lisez les premières pages ci-dessous — achetez le livre complet pour continuer.",
+      "previewPages": "{count} premières pages — achetez le livre complet pour continuer.",
+      "previewSections": "{count} premières sections — achetez le livre complet pour continuer.",
+      "previewFrameTitle": "Pages d’extrait de {title}",
+      "previewEnd": "Fin de l’aperçu gratuit."
     },
     "reviews": {
       "sectionTitle": "Avis des lecteurs"
@@ -618,7 +647,25 @@
       "importing": "Import…",
       "importDone": "{created} livre(s) ajouté(s). {skipped} ignoré(s).",
       "importError": "Impossible d'importer les livres.",
-      "moderateReviews": "Modérer les avis"
+      "moderateReviews": "Modérer les avis",
+      "interiorTitle": "Images intérieures",
+      "interiorHint": "Téléversez des photos des pages intérieures. Elles apparaissent dans la galerie « Feuilleter » de la page publique du livre ; ordonnez-les avec les flèches.",
+      "interiorUpload": "Téléverser des images intérieures",
+      "interiorUploading": "Téléversement…",
+      "interiorEmpty": "Aucune image intérieure pour le moment.",
+      "interiorAlt": "Image intérieure {n}",
+      "interiorMoveUp": "Déplacer avant",
+      "interiorMoveDown": "Déplacer après",
+      "interiorRemove": "Supprimer l’image",
+      "sampleFileTitle": "Aperçu gratuit (PDF / EPUB)",
+      "sampleFileHint": "Téléversez un PDF ou EPUB — seules les 5 premières pages ou sections sont publiées en aperçu, suivies du lien d’achat.",
+      "sampleUpload": "Téléverser un extrait",
+      "sampleUploading": "Création de l’aperçu…",
+      "sampleReadyPdf": "Aperçu prêt — {count} premières pages (PDF)",
+      "sampleReadyEpub": "Aperçu prêt — {count} premières sections (EPUB)",
+      "sampleView": "Voir le fichier d’aperçu",
+      "sampleRemove": "Supprimer l’aperçu",
+      "sampleEmpty": "Aucun aperçu téléversé."
     },
     "projects": {
       "listTitle": "Projets et recherche",
@@ -846,7 +893,14 @@
       "deleteConfirm": "Supprimer le message « {subject} » ? Cette action est irréversible.",
       "updateError": "Impossible de mettre à jour le message.",
       "deleteError": "Impossible de supprimer le message.",
-      "networkError": "Impossible de joindre le serveur."
+      "networkError": "Impossible de joindre le serveur.",
+      "personalRepliesTitle": "Réponses personnelles",
+      "personalRepliesHint": "Recevez un e-mail à cette adresse quand un lecteur envoie un message, un commentaire ou une question.",
+      "personalRepliesLabel": "E-mail de notification",
+      "personalRepliesSave": "Enregistrer",
+      "personalRepliesSaving": "Enregistrement…",
+      "personalRepliesSaved": "Enregistré — les notifications iront à cette adresse.",
+      "personalRepliesError": "Impossible d’enregistrer l’adresse e-mail."
     },
     "profile": {
       "title": "Profil auteur",
@@ -1061,7 +1115,11 @@
       "dateUnknown": "Date indisponible",
       "sizeUnknown": "Taille indisponible",
       "refresh": "Actualiser la liste",
-      "limitations": "Limites : les comptes Parse, les sessions et les classes système sont exclus ; les fichiers binaires et les relations ne sont pas inclus. Les URL de fichiers restent dans les enregistrements, mais peuvent être invalides si les fichiers sont indisponibles. La restauration exige PARSE_MASTER_KEY et peut être partielle si Parse rejette un lot ; relancer la même archive est sûr pour les enregistrements déjà associés."
+      "limitations": "Limites : les comptes Parse, les sessions et les classes système sont exclus ; les fichiers binaires et les relations ne sont pas inclus. Les URL de fichiers restent dans les enregistrements, mais peuvent être invalides si les fichiers sont indisponibles. La restauration exige PARSE_MASTER_KEY et peut être partielle si Parse rejette un lot ; relancer la même archive est sûr pour les enregistrements déjà associés.",
+      "colName": "Sauvegarde",
+      "colProvider": "Destination",
+      "colDate": "Téléversée",
+      "colSize": "Taille"
     }
   },
   "highlights": {
@@ -1333,5 +1391,42 @@
   "scroll": {
     "top": "Haut de page",
     "bottom": "Bas de page"
+  },
+  "account": {
+    "title": "Compte lecteur",
+    "subtitle": "Connectez-vous ou créez un compte avec votre e-mail et un mot de passe, sans confirmation par e-mail.",
+    "home": "Accueil",
+    "searchPlaceholder": "Rechercher…",
+    "searchSubmit": "Rechercher",
+    "signIn": "Se connecter",
+    "account": "Compte",
+    "createAccount": "Créer un compte",
+    "email": "Adresse e-mail",
+    "displayName": "Nom affiché (facultatif)",
+    "password": "Mot de passe",
+    "passwordHint": "Au moins 8 caractères.",
+    "noEmailNeeded": "La connexion par mot de passe remplace le lien de vérification par e-mail : connectez-vous et changez votre mot de passe à tout moment.",
+    "signingIn": "Connexion…",
+    "creating": "Création du compte…",
+    "signedInAs": "Connecté en tant que {email}",
+    "signOut": "Se déconnecter",
+    "signingOut": "Déconnexion…",
+    "changePasswordTitle": "Changer le mot de passe",
+    "currentPassword": "Mot de passe actuel",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmer le nouveau mot de passe",
+    "update": "Mettre à jour",
+    "updating": "Mise à jour…",
+    "updated": "Mot de passe mis à jour.",
+    "passwordMismatch": "Les nouveaux mots de passe ne correspondent pas.",
+    "networkError": "Erreur réseau. Réessayez.",
+    "activityTitle": "Vos commentaires et réponses",
+    "activityHint": "Modifiez ou retirez les commentaires en attente de validation. Les publiés s'ouvrent sur leur publication.",
+    "replyBadge": "Réponse",
+    "statTotal": "Commentaires",
+    "statPublished": "Publiés",
+    "statPending": "En attente",
+    "statReplies": "Réponses",
+    "viewHub": "Ouvrir l'espace lecteur complet"
   }
 }

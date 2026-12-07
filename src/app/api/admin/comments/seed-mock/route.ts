@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { isAdmin, isSameOriginRequest } from "@/lib/admin-auth";
 import { seedMockCommentsForPosts, seedMockCommentsForSlug } from "@/lib/comments";
 import { mockCommentsForPost } from "@/lib/mock-comments";
@@ -22,10 +23,12 @@ export async function POST(request: Request) {
       if (!post) return Response.json({ error: "Post not found." }, { status: 404 });
       const drafts = mockCommentsForPost(post);
       const result = await seedMockCommentsForSlug(post, drafts);
+      revalidateTag("comments", "max");
       return Response.json({ ...result, slug, targetTotal: drafts.length });
     }
     const posts = await getPosts("en");
     const result = await seedMockCommentsForPosts(posts, mockCommentsForPost);
+    revalidateTag("comments", "max");
     return Response.json(result);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to seed comments.";

@@ -9,6 +9,8 @@ import { BookCover } from "@/components/books/BookCover";
 import { BookDescription } from "@/components/books/BookDescription";
 import { BookMetadataBar } from "@/components/books/BookMetadataBar";
 import { BookPurchaseCard } from "@/components/books/BookPurchaseCard";
+import { BookInteriorGallery } from "@/components/books/BookInteriorGallery";
+import { BookSamplePreview } from "@/components/books/BookSamplePreview";
 import { BookQuestions } from "@/components/books/BookQuestions";
 import { BookReviews } from "@/components/books/BookReviews";
 
@@ -112,6 +114,18 @@ export default async function BookDetailPage({ params }: Props) {
 
           <BookPurchaseCard buyUrl={book.buyUrl} koboUrl={book.koboUrl ?? ""} price={book.price} format={book.format} />
         </div>
+
+        <BookInteriorGallery images={book.interiorImages} bookTitle={book.title} />
+
+        <BookSamplePreview
+          format={book.sampleFormat}
+          fileUrl={book.sampleFileUrl}
+          html={book.sampleHtml}
+          units={book.sampleUnits}
+          bookTitle={book.title}
+          buyUrl={book.buyUrl}
+          koboUrl={book.koboUrl}
+        />
 
         <section aria-labelledby="book-questions-heading" className="mt-10 border-t border-rule pt-8 sm:mt-12 sm:pt-10">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-2">

@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { config, writeHeaders, type ParseRecord } from "@/lib/parse";
 import { fetchWithTimeout } from "@/lib/cf-timeout";
 import { decryptBackup, encryptBackup, MAX_BACKUP_ARCHIVE_BYTES } from "@/lib/backup-crypto";
-import { getBackupCredentials } from "@/lib/backup-config";
+import { resolvedBackupCredentials } from "@/lib/backup-config";
 import type { BackupListItem, BackupCredentials } from "@/lib/backup-types";
 
 const INTERNAL_CLASSES = new Set(["SiteBackupSettings", "UMPTBackupRestoreMap"]);
@@ -391,8 +391,14 @@ function s3Prefix(credentials: BackupCredentials) {
   return credentials.s3Prefix ? `${credentials.s3Prefix.replace(/\/+$/, "")}/` : "";
 }
 
-function backupName(backupId: string, createdAt: string) {
-  return `umpt-backup-${createdAt.replace(/[:.]/g, "-")}-${backupId.slice(0, 8)}.umptbackup`;
+export function backupName(backupId: string, createdAt: string) {
+  const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "")
+    .replace(/^https?:\/\//i, "")
+    .replace(/[^a-z0-9]+/gi, "-")
+    .replace(/^-+|-+$/g, "")
+    .toLowerCase();
+  const stamp = createdAt.replace("T", "_").replace(/[:.]/g, "-").replace(/Z$/, "");
+  return `umpt-backup-${site ? `${site}-` : ""}${stamp}-${backupId.slice(0, 8)}.umptbackup`;
 }
 
 async function driveToken(credentials: BackupCredentials) {
@@ -451,7 +457,7 @@ async function readDrive(credentials: BackupCredentials, id: string) {
 }
 
 export async function uploadBackup(provider: "drive" | "s3", archive: Buffer, backupId: string, createdAt: string) {
-  const credentials = await getBackupCredentials();
+  const credentials = await resolvedBackupCredentials();
   const name = backupName(backupId, createdAt);
   if (provider === "drive") {
     const result = await uploadDrive(credentials, archive, name);
@@ -476,7 +482,7 @@ export async function uploadBackup(provider: "drive" | "s3", archive: Buffer, ba
 }
 
 export async function listBackups(provider: "drive" | "s3"): Promise<BackupListItem[]> {
-  const credentials = await getBackupCredentials();
+  const credentials = await resolvedBackupCredentials();
   if (provider === "drive") {
     const token = await driveToken(credentials);
     const q = `trashed = false and name contains 'umpt-backup-'${credentials.driveFolderId ? ` and '${credentials.driveFolderId}' in parents` : ""}`;
@@ -515,7 +521,7 @@ export async function listBackups(provider: "drive" | "s3"): Promise<BackupListI
 
 export async function loadCloudBackup(provider: "drive" | "s3", id: string) {
   if (!id || id.length > 1024 || id.includes("\0")) throw new Error("The backup identifier is invalid.");
-  const credentials = await getBackupCredentials();
+  const credentials = await resolvedBackupCredentials();
   if (provider === "drive") return readDrive(credentials, id);
   const client = s3Client(credentials);
   const response = await client.send(new GetObjectCommand({ Bucket: credentials.s3Bucket, Key: id }));

@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const scope = new URL(request.url).searchParams.get("scope");
-  if (scope !== "contact" && scope !== "comment") {
+  if (scope !== "contact" && scope !== "comment" && scope !== "question") {
     return Response.json({ error: "Invalid verification scope." }, { status: 400 });
   }
   if (!isHumanCheckConfigured()) {

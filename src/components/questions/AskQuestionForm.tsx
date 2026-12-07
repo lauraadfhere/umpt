@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
+import { HumanCheck } from "@/components/site/HumanCheck";
 import { uploadPublicImage } from "@/lib/client-upload";
 import { parseRichText, richTextToPlain } from "@/lib/richtext";
 
@@ -20,6 +21,7 @@ type ReaderSession = { email: string; displayName: string };
 export function AskQuestionForm({ onSubmitted }: { onSubmitted?: () => void }) {
   const t = useTranslations("questions");
   const tVerification = useTranslations("readerVerification");
+  const tHumanCheck = useTranslations("humanCheck");
   const locale = useLocale();
   const noticeRef = useRef<HTMLParagraphElement>(null);
   const [reader, setReader] = useState<ReaderSession | null>(null);
@@ -30,6 +32,15 @@ export function AskQuestionForm({ onSubmitted }: { onSubmitted?: () => void }) {
   const [open, setOpen] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+  const [humanCheckToken, setHumanCheckToken] = useState("");
+  const [humanCheckAnswer, setHumanCheckAnswer] = useState("");
+  const [humanCheckVersion, setHumanCheckVersion] = useState(0);
+
+  function resetHumanCheck() {
+    setHumanCheckAnswer("");
+    setHumanCheckToken("");
+    setHumanCheckVersion((version) => version + 1);
+  }
 
   useEffect(() => {
     fetch("/api/reader/session")
@@ -57,16 +68,29 @@ export function AskQuestionForm({ onSubmitted }: { onSubmitted?: () => void }) {
       const response = await fetch("/api/questions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: title.trim(), body: body.trim(), name: name.trim(), email: email.trim(), locale }),
+        body: JSON.stringify({
+          title: title.trim(),
+          body: body.trim(),
+          name: name.trim(),
+          email: email.trim(),
+          locale,
+          humanCheckToken,
+          humanCheckAnswer,
+        }),
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string; verificationRequired?: boolean };
       if (response.status === 202 && data.verificationRequired) {
+        resetHumanCheck();
         setNotice({ kind: "success", text: tVerification("sent") });
         return;
       }
-      if (!response.ok) throw new Error(data.error || t("saveError"));
+      if (!response.ok) {
+        resetHumanCheck();
+        throw new Error(data.error === "HUMAN_CHECK_INVALID" ? tHumanCheck("invalid") : data.error || t("saveError"));
+      }
       setTitle("");
       setBody("");
+      resetHumanCheck();
       setNotice({ kind: "success", text: t("saved") });
       onSubmitted?.();
     } catch (error) {
@@ -139,6 +163,14 @@ export function AskQuestionForm({ onSubmitted }: { onSubmitted?: () => void }) {
           size="compact"
           uploadImage={uploadPublicImage}
         />
+        <HumanCheck
+          key={humanCheckVersion}
+          scope="question"
+          token={humanCheckToken}
+          answer={humanCheckAnswer}
+          onTokenChange={setHumanCheckToken}
+          onAnswerChange={setHumanCheckAnswer}
+        />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-[12px] text-muted">{t("reviewed")}</p>
           <div className="flex flex-wrap gap-3">
@@ -147,7 +179,7 @@ export function AskQuestionForm({ onSubmitted }: { onSubmitted?: () => void }) {
             </button>
             <button
               type="submit"
-              disabled={submitting || !title.trim() || !bodyText(body)}
+              disabled={submitting || !title.trim() || !bodyText(body) || !humanCheckToken || humanCheckAnswer.length !== 6}
               className="min-h-11 bg-link px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-link-hover disabled:opacity-60"
             >
               {submitting ? t("sending") : t("submit")}

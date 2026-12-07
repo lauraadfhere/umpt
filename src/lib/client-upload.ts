@@ -4,6 +4,7 @@ const MAX_EDGE = 1920;
 const JPEG_QUALITY = 0.86;
 const SKIP_BYTES = 450_000;
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+const MAX_SAMPLE_BYTES = 25 * 1024 * 1024;
 const VIDEO_TYPES: Record<string, string> = {
   "video/mp4": "mp4",
   "video/webm": "webm",
@@ -108,4 +109,30 @@ export async function uploadPublicImage(file: File): Promise<string> {
   const data = (await response.json().catch(() => ({}))) as { url?: string; error?: string };
   if (!response.ok || !data.url) throw new Error(data.error || "Upload failed.");
   return data.url;
+}
+export type BookSampleUpload = {
+  format: "pdf" | "epub";
+  fileUrl?: string;
+  html?: string;
+  units: number;
+  totalUnits: number;
+};
+
+export async function uploadBookSample(file: File): Promise<BookSampleUpload> {
+  const extension = file.name.toLowerCase().split(".").pop();
+  if (extension !== "pdf" && extension !== "epub") throw new Error("Choose a PDF or EPUB file.");
+  if (file.size === 0) throw new Error("The file is empty.");
+  if (file.size > MAX_SAMPLE_BYTES) throw new Error("Keep the file under 25 MB.");
+
+  const response = await fetch("/api/admin/book-sample", {
+    method: "POST",
+    headers: {
+      "Content-Type": extension === "pdf" ? "application/pdf" : "application/epub+zip",
+      "X-File-Name": encodeURIComponent(file.name),
+    },
+    body: file,
+  });
+  const data = (await response.json().catch(() => ({}))) as BookSampleUpload & { error?: string };
+  if (!response.ok || !data.format) throw new Error(data.error || "Sample upload failed.");
+  return data;
 }
