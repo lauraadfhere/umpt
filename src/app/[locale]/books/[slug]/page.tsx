@@ -60,7 +60,16 @@ export default async function BookDetailPage({ params }: Props) {
               fit="contain"
               className="mx-auto aspect-[2/3] w-full max-w-[420px] lg:mx-0 lg:max-w-[200px]"
             />
-            {book.sampleUrl ? (
+            {book.sampleFormat && (book.sampleFileUrl || book.sampleHtml) ? (
+              <a
+                href={`/${locale}/books/${encodeURIComponent(book.slug)}/read`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full max-w-[420px] self-center border border-rule bg-panel px-4 py-2.5 text-center text-[14px] font-semibold text-text hover:border-link hover:text-link lg:max-w-[200px]"
+              >
+                {tDetail("readSample")} ↗
+              </a>
+            ) : book.sampleUrl ? (
               <a
                 href={book.sampleUrl}
                 target="_blank"
@@ -118,6 +127,8 @@ export default async function BookDetailPage({ params }: Props) {
         <BookInteriorGallery images={book.interiorImages} bookTitle={book.title} />
 
         <BookSamplePreview
+          locale={locale}
+          slug={book.slug}
           format={book.sampleFormat}
           fileUrl={book.sampleFileUrl}
           html={book.sampleHtml}

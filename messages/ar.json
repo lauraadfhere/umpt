@@ -290,7 +290,15 @@
       "previewPages": "أول {count} صفحات — اشترِ الكتاب الكامل لمواصلة القراءة.",
       "previewSections": "أول {count} أقسام — اشترِ الكتاب الكامل لمواصلة القراءة.",
       "previewFrameTitle": "صفحات عينة من {title}",
-      "previewEnd": "انتهت المعاينة المجانية."
+      "previewEnd": "انتهت المعاينة المجانية.",
+      "openReader": "فتح القارئ",
+      "readerBack": "العودة إلى الكتاب",
+      "readerPrev": "الصفحة السابقة",
+      "readerNext": "الصفحة التالية",
+      "readerPageOf": "صفحة {current} من {total}",
+      "readerFontIncrease": "تكبير النص",
+      "readerFontDecrease": "تصغير النص",
+      "readerNoPreview": "لا توجد معاينة لهذا الكتاب بعد."
     },
     "reviews": {
       "sectionTitle": "مراجعات القرّاء"
@@ -471,7 +479,8 @@
       "uploads": "الوسائط",
       "books": "الكتب",
       "projects": "المشاريع والبحث",
-      "upload": "رفع الصور"
+      "upload": "رفع الصور",
+      "scripts": "السكربتات"
     },
     "stats": {
       "backend": "Backend",
@@ -1120,6 +1129,20 @@
       "colProvider": "الوجهة",
       "colDate": "تاريخ الرفع",
       "colSize": "الحجم"
+    },
+    "scripts": {
+      "title": "سكربتات مخصصة",
+      "intro": "الصق مقتطفات سكربت مثل Google AdSense أو أدوات التحليل. يُضاف الكود إلى كل صفحة عامة كما هو محفوظ.",
+      "headLabel": "كود داخل <head>",
+      "headPlaceholder": "<script async src=\"https://pagead2.googlesyndication.com/…\" crossorigin=\"anonymous\"></script>",
+      "headHint": "يعمل داخل <head> في كل صفحة — حيث يطلب AdSense التثبيت.",
+      "bodyLabel": "كود قبل </body>",
+      "bodyPlaceholder": "<script>…</script>",
+      "bodyHint": "يعمل في نهاية كل صفحة — مناسب لأدوات الدردشة أو وحدات التتبع.",
+      "save": "حفظ السكربتات",
+      "saving": "جارٍ الحفظ…",
+      "saved": "تم الحفظ — السكربتات تعمل الآن على كل الصفحات.",
+      "warning": "الصق فقط كودًا تثق به (مثل مقتطف AdSense الخاص بك). يعمل لكل الزوار."
     }
   },
   "highlights": {

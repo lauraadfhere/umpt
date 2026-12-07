@@ -290,7 +290,15 @@
       "previewPages": "{count} premières pages — achetez le livre complet pour continuer.",
       "previewSections": "{count} premières sections — achetez le livre complet pour continuer.",
       "previewFrameTitle": "Pages d’extrait de {title}",
-      "previewEnd": "Fin de l’aperçu gratuit."
+      "previewEnd": "Fin de l’aperçu gratuit.",
+      "openReader": "Ouvrir le lecteur",
+      "readerBack": "Retour au livre",
+      "readerPrev": "Page précédente",
+      "readerNext": "Page suivante",
+      "readerPageOf": "Page {current} sur {total}",
+      "readerFontIncrease": "Agrandir le texte",
+      "readerFontDecrease": "Réduire le texte",
+      "readerNoPreview": "Aucun aperçu n’est encore disponible pour ce livre."
     },
     "reviews": {
       "sectionTitle": "Avis des lecteurs"
@@ -471,7 +479,8 @@
       "uploads": "Médias",
       "books": "Livres",
       "projects": "Projets et recherche",
-      "upload": "Envoyer des images"
+      "upload": "Envoyer des images",
+      "scripts": "Scripts"
     },
     "stats": {
       "backend": "Backend",
@@ -1120,6 +1129,20 @@
       "colProvider": "Destination",
       "colDate": "Téléversée",
       "colSize": "Taille"
+    },
+    "scripts": {
+      "title": "Scripts personnalisés",
+      "intro": "Collez des extraits de script comme Google AdSense ou des outils d’analyse. Le code est ajouté à chaque page publique tel quel.",
+      "headLabel": "Code pour <head>",
+      "headPlaceholder": "<script async src=\"https://pagead2.googlesyndication.com/…\" crossorigin=\"anonymous\"></script>",
+      "headHint": "S’exécute dans le <head> de chaque page — là où AdSense demande d’être installé.",
+      "bodyLabel": "Code avant </body>",
+      "bodyPlaceholder": "<script>…</script>",
+      "bodyHint": "S’exécute en fin de page — idéal pour les widgets de chat ou pixels de suivi.",
+      "save": "Enregistrer les scripts",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré — les scripts sont actifs sur toutes les pages.",
+      "warning": "Ne collez que du code fiable (par ex. votre propre snippet AdSense). Il s’exécute pour tous les visiteurs."
     }
   },
   "highlights": {

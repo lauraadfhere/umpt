@@ -6,6 +6,7 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { routing } from "@/i18n/routing";
 import { getFaviconSettings } from "@/lib/favicon";
 import { faviconMetadataIcons } from "@/lib/favicon-config";
+import { getSiteScripts } from "@/lib/site-scripts";
 import { seoBrand, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "../globals.css";
 
@@ -63,7 +64,10 @@ export default async function LocaleLayout({ children, params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
 
   setRequestLocale(locale);
-  const messages = await getMessages();
+  const [messages, scripts] = await Promise.all([
+    getMessages(),
+    getSiteScripts().catch(() => ({ headCode: "", bodyCode: "" })),
+  ]);
 
   return (
     <html
@@ -73,7 +77,10 @@ export default async function LocaleLayout({ children, params }: Props) {
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col antialiased" suppressHydrationWarning>
+        {/* SSR'd snippets execute like normal markup; head code goes first in body (React can't set innerHTML on <head>). */}
+        {scripts.headCode ? <div dangerouslySetInnerHTML={{ __html: scripts.headCode }} /> : null}
         <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
+        {scripts.bodyCode ? <div dangerouslySetInnerHTML={{ __html: scripts.bodyCode }} /> : null}
       </body>
     </html>
   );

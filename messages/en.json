@@ -290,7 +290,15 @@
       "previewPages": "First {count} pages — get the full book to keep reading.",
       "previewSections": "First {count} sections — get the full book to keep reading.",
       "previewFrameTitle": "Sample pages of {title}",
-      "previewEnd": "That’s the end of the free preview."
+      "previewEnd": "That’s the end of the free preview.",
+      "openReader": "Open reader",
+      "readerBack": "Back to book",
+      "readerPrev": "Previous page",
+      "readerNext": "Next page",
+      "readerPageOf": "Page {current} of {total}",
+      "readerFontIncrease": "Increase text size",
+      "readerFontDecrease": "Decrease text size",
+      "readerNoPreview": "No preview is available for this book yet."
     },
     "reviews": {
       "sectionTitle": "Reader reviews",
@@ -493,7 +501,8 @@
       "uploads": "Uploads",
       "books": "Books",
       "projects": "Projects & Research",
-      "upload": "Upload images"
+      "upload": "Upload images",
+      "scripts": "Scripts"
     },
     "stats": {
       "backend": "Backend",
@@ -1147,6 +1156,20 @@
       "colProvider": "Destination",
       "colDate": "Uploaded",
       "colSize": "Size"
+    },
+    "scripts": {
+      "title": "Custom scripts",
+      "intro": "Paste script snippets such as Google AdSense or analytics. The code is added to every public page exactly as saved.",
+      "headLabel": "Code for <head>",
+      "headPlaceholder": "<script async src=\"https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-…\" crossorigin=\"anonymous\"></script>",
+      "headHint": "Runs in the page <head> on every page — where AdSense asks to be installed.",
+      "bodyLabel": "Code before </body>",
+      "bodyPlaceholder": "<script>…</script>",
+      "bodyHint": "Runs at the end of each page — good for chat widgets or tracking pixels.",
+      "save": "Save scripts",
+      "saving": "Saving…",
+      "saved": "Saved — scripts are live on every page now.",
+      "warning": "Only paste code you trust (e.g. your own AdSense snippet). Scripts run for every visitor."
     }
   },
   "highlights": {

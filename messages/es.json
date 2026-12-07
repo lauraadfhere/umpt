@@ -290,7 +290,15 @@
       "previewPages": "Primeras {count} páginas — compra el libro completo para seguir leyendo.",
       "previewSections": "Primeras {count} secciones — compra el libro completo para seguir leyendo.",
       "previewFrameTitle": "Páginas de muestra de {title}",
-      "previewEnd": "Fin de la vista previa gratuita."
+      "previewEnd": "Fin de la vista previa gratuita.",
+      "openReader": "Abrir lector",
+      "readerBack": "Volver al libro",
+      "readerPrev": "Página anterior",
+      "readerNext": "Página siguiente",
+      "readerPageOf": "Página {current} de {total}",
+      "readerFontIncrease": "Aumentar texto",
+      "readerFontDecrease": "Reducir texto",
+      "readerNoPreview": "Aún no hay vista previa para este libro."
     },
     "reviews": {
       "sectionTitle": "Reseñas de lectores"
@@ -471,7 +479,8 @@
       "uploads": "Medios",
       "books": "Libros",
       "projects": "Proyectos e investigación",
-      "upload": "Subir imágenes"
+      "upload": "Subir imágenes",
+      "scripts": "Scripts"
     },
     "stats": {
       "backend": "Backend",
@@ -1120,6 +1129,20 @@
       "colProvider": "Destino",
       "colDate": "Subida",
       "colSize": "Tamaño"
+    },
+    "scripts": {
+      "title": "Scripts personalizados",
+      "intro": "Pega fragmentos de script como Google AdSense o analíticas. El código se añade a todas las páginas públicas tal como se guarda.",
+      "headLabel": "Código para <head>",
+      "headPlaceholder": "<script async src=\"https://pagead2.googlesyndication.com/…\" crossorigin=\"anonymous\"></script>",
+      "headHint": "Se ejecuta en el <head> de cada página — donde AdSense pide instalarse.",
+      "bodyLabel": "Código antes de </body>",
+      "bodyPlaceholder": "<script>…</script>",
+      "bodyHint": "Se ejecuta al final de cada página — ideal para widgets de chat o píxeles.",
+      "save": "Guardar scripts",
+      "saving": "Guardando…",
+      "saved": "Guardado — los scripts ya están activos en todas las páginas.",
+      "warning": "Pega solo código de confianza (p. ej., tu propio snippet de AdSense). Se ejecuta para todos los visitantes."
     }
   },
   "highlights": {

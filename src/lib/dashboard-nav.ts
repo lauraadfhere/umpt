@@ -16,7 +16,8 @@ export type DashboardTab =
   | "favicon"
   | "home"
   | "heroContext"
-  | "uploads";
+  | "uploads"
+  | "scripts";
 
 export const DASHBOARD_TAB_PATHS: Record<DashboardTab, string> = {
   overview: "/dashboard",
@@ -37,6 +38,7 @@ export const DASHBOARD_TAB_PATHS: Record<DashboardTab, string> = {
   home: "/dashboard/home",
   heroContext: "/dashboard/hero-context",
   uploads: "/dashboard/uploads",
+  scripts: "/dashboard/scripts",
 };
 
 /** Flat list (overview, modules, settings) — used where a full tab list is needed. */
@@ -48,7 +50,7 @@ export const DASHBOARD_PRIMARY_TABS: DashboardTab[] = ["overview", "posts", "boo
 
 export const DASHBOARD_INBOX_TABS: DashboardTab[] = ["comments", "questions", "reviews", "contacts", "subscribers"];
 
-export const DASHBOARD_SETTINGS_TABS: DashboardTab[] = ["profile", "social", "backups", "logo", "favicon", "home", "heroContext", "uploads"];
+export const DASHBOARD_SETTINGS_TABS: DashboardTab[] = ["profile", "social", "backups", "logo", "favicon", "home", "heroContext", "uploads", "scripts"];
 
 export function isDashboardSettingsTab(tab: DashboardTab): boolean {
   return DASHBOARD_SETTINGS_TABS.includes(tab);

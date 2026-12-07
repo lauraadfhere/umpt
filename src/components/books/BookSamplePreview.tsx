@@ -2,6 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { sanitizeRichText } from "@/lib/richtext";
 
 type Props = {
+  locale: string;
+  slug: string;
   format: string;
   fileUrl: string;
   html: string;
@@ -11,8 +13,21 @@ type Props = {
   koboUrl?: string;
 };
 
+function ReaderLink({ locale, slug, label }: { locale: string; slug: string; label: string }) {
+  return (
+    <a
+      href={`/${locale}/books/${encodeURIComponent(slug)}/read`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="border border-rule bg-white px-4 py-2 text-[13px] font-semibold text-text hover:border-link hover:text-link"
+    >
+      {label} ↗
+    </a>
+  );
+}
+
 /** Free preview block: readers see only the truncated sample, then a purchase call-to-action. */
-export async function BookSamplePreview({ format, fileUrl, html, units, bookTitle, buyUrl, koboUrl }: Props) {
+export async function BookSamplePreview({ locale, slug, format, fileUrl, html, units, bookTitle, buyUrl, koboUrl }: Props) {
   const t = await getTranslations("books.detail");
   const purchaseUrl = buyUrl?.trim() || koboUrl?.trim() || "";
   const pageCount = Number(units) || 0;
@@ -20,9 +35,12 @@ export async function BookSamplePreview({ format, fileUrl, html, units, bookTitl
   if (format === "pdf" && fileUrl) {
     return (
       <section aria-labelledby="book-sample-heading" className="mt-10 border-t border-rule pt-8 sm:mt-12 sm:pt-10">
-        <h2 id="book-sample-heading" className="text-[22px] font-semibold text-text sm:text-[25px]">
-          {t("previewTitle")}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="book-sample-heading" className="text-[22px] font-semibold text-text sm:text-[25px]">
+            {t("previewTitle")}
+          </h2>
+          <ReaderLink locale={locale} slug={slug} label={t("openReader")} />
+        </div>
         <p className="mt-1 text-[14px] text-muted">
           {pageCount ? t("previewPages", { count: pageCount }) : t("previewHint")}
         </p>
@@ -39,9 +57,12 @@ export async function BookSamplePreview({ format, fileUrl, html, units, bookTitl
     if (!safeHtml) return null;
     return (
       <section aria-labelledby="book-sample-heading" className="mt-10 border-t border-rule pt-8 sm:mt-12 sm:pt-10">
-        <h2 id="book-sample-heading" className="text-[22px] font-semibold text-text sm:text-[25px]">
-          {t("previewTitle")}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="book-sample-heading" className="text-[22px] font-semibold text-text sm:text-[25px]">
+            {t("previewTitle")}
+          </h2>
+          <ReaderLink locale={locale} slug={slug} label={t("openReader")} />
+        </div>
         <p className="mt-1 text-[14px] text-muted">
           {pageCount ? t("previewSections", { count: pageCount }) : t("previewHint")}
         </p>

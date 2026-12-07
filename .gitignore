@@ -45,3 +45,4 @@ next-env.d.ts
 # local artifacts
 .idea/
 dev.log
+dev-server.log
