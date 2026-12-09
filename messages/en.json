@@ -1267,7 +1267,8 @@
     "askedBy": "Asked by {name}",
     "answers": "{count, plural, =0 {No answers yet} one {# answer} other {# answers}}",
     "answerCountLabel": "{count, plural, one {answer} other {answers}}",
-    "backToList": "All questions"
+    "backToList": "All questions",
+    "answersHeading": "Answers"
   },
   "blogs": {
     "heroTitle": "Blogs",
@@ -1492,5 +1493,9 @@
     "statPending": "Awaiting review",
     "statReplies": "Replies",
     "viewHub": "Open full reader space"
+  },
+  "codeBlock": {
+    "copy": "Copy",
+    "copied": "Copied"
   }
 }

@@ -7,6 +7,8 @@ import { sanitizeRichText } from "@/lib/richtext";
 import { breadcrumbJsonLd, localeUrl, metaDescription, pageMetadata } from "@/lib/seo";
 import { PageShell } from "@/components/layout/PageShell";
 import { SiteRichContent } from "@/components/site/SiteRichContent";
+import { CodeCopyEnhancer } from "@/components/site/CodeCopyEnhancer";
+import { PostComments } from "@/components/reading/PostComments";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Link } from "@/i18n/navigation";
 
@@ -65,8 +67,12 @@ export default async function QuestionDetailPage({ params }: Props) {
           </p>
         </header>
         <div className="mt-6">
-          <SiteRichContent html={sanitizeRichText(question.bodyHtml).html} />
+          <CodeCopyEnhancer>
+            <SiteRichContent html={sanitizeRichText(question.bodyHtml).html} />
+          </CodeCopyEnhancer>
         </div>
+
+        <PostComments slug={`question-${question.id}`} postId={question.id} heading={t("answersHeading")} />
       </article>
     </PageShell>
   );

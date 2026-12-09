@@ -1240,7 +1240,8 @@
     "askedBy": "Preguntó {name}",
     "answers": "{count, plural, =0 {Sin respuestas aún} one {# respuesta} other {# respuestas}}",
     "answerCountLabel": "{count, plural, one {respuesta} other {respuestas}}",
-    "backToList": "Todas las preguntas"
+    "backToList": "Todas las preguntas",
+    "answersHeading": "Respuestas"
   },
   "blogs": {
     "heroTitle": "Blogs",
@@ -1451,5 +1452,9 @@
     "statPending": "En revisión",
     "statReplies": "Respuestas",
     "viewHub": "Abrir espacio de lector completo"
+  },
+  "codeBlock": {
+    "copy": "Copiar",
+    "copied": "Copiado"
   }
 }

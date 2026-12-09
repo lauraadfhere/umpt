@@ -138,3 +138,33 @@ body {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* Stack Overflow-style code presentation inside every .site-rich body
+   (questions, pages, book descriptions, EPUB previews and the reader). */
+.site-rich code {
+  background: #e4e6e8;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  color: #232629;
+}
+
+.site-rich pre {
+  margin-top: 1rem;
+  padding: 12px 14px;
+  background: #f6f6f6;
+  border: 1px solid #e3e6e8;
+  border-radius: 4px;
+  color: #232629;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: auto;
+}
+
+.site-rich pre code {
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+}

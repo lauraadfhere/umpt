@@ -10,6 +10,7 @@ import { richTextToPlain, parseRichText } from "@/lib/richtext";
 import { AuthorAvatar } from "@/components/ui/AuthorAvatar";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { CommentMessageBody } from "@/components/reading/CommentMessageBody";
+import { CodeCopyEnhancer } from "@/components/site/CodeCopyEnhancer";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { uploadPublicImage } from "@/lib/client-upload";
 import { HumanCheck } from "@/components/site/HumanCheck";
@@ -209,10 +210,12 @@ export function PostComments({
   slug,
   postId,
   editorial,
+  heading,
 }: {
   slug: string;
   postId: string;
   editorial?: { name: string; avatarUrl?: string };
+  heading?: string;
 }) {
   const t = useTranslations("reading.comments");
   const tVerification = useTranslations("readerVerification");
@@ -252,8 +255,10 @@ export function PostComments({
       const key = localStorage.key(index);
       if (key?.startsWith("umpt-voted-")) voted.add(key.replace("umpt-voted-", ""));
     }
-    setVotedIds(voted);
-    setHydrated(true);
+    queueMicrotask(() => {
+      setVotedIds(voted);
+      setHydrated(true);
+    });
   }, []);
 
   useEffect(() => {
@@ -411,7 +416,7 @@ export function PostComments({
     <section id="comments" aria-labelledby="comments-heading" className="mt-12 scroll-mt-6 border-t border-rule pt-9 max-w-full">
       <div className="flex items-center justify-between gap-3">
         <SectionTitle size="md" tone="accent">
-          <span id="comments-heading">{t("heading")}</span>
+          <span id="comments-heading">{heading ?? t("heading")}</span>
         </SectionTitle>
         {!loading && <span className="bg-panel px-2.5 py-1 text-[12px] font-semibold text-muted">{comments.length}</span>}
       </div>
@@ -543,6 +548,7 @@ export function PostComments({
       {!loading && roots.length === 0 && <p className="mt-6 text-[14px] text-muted">{t("empty")}</p>}
 
       {roots.length > 0 && (
+        <CodeCopyEnhancer>
         <ul className="mt-8 space-y-4">
           {roots.map((comment) => (
             <li key={comment.id} className="border border-rule bg-white px-3 py-4 sm:px-4">
@@ -562,6 +568,7 @@ export function PostComments({
             </li>
           ))}
         </ul>
+        </CodeCopyEnhancer>
       )}
     </section>
   );

@@ -1,4 +1,4 @@
-import { createComment, getComments, prepareCommentMessage } from "@/lib/comments";
+import { createComment, getComments, prepareCommentMessage, questionIdFromCommentSlug } from "@/lib/comments";
 import { verifyHumanCheck } from "@/lib/human-check";
 import { getPublicSiteUrl } from "@/lib/branded-email";
 import { notifyPersonalReplies } from "@/lib/notifications";
@@ -79,12 +79,16 @@ export async function POST(request: Request) {
   try {
     const locale = typeof input.locale === "string" && /^[a-z]{2}(?:-[A-Z]{2})?$/.test(input.locale) ? input.locale : "en";
     const comment = await createComment({ slug, postId, name, email, locale, message, parentId });
+    const questionId = questionIdFromCommentSlug(slug);
+    const linkPath = questionId
+      ? `/${encodeURIComponent(locale)}/questions/${encodeURIComponent(questionId)}#comments`
+      : `/${encodeURIComponent(locale)}/posts/${encodeURIComponent(slug)}#comments`;
     await notifyPersonalReplies({
-      kind: parentId ? `New reply on “${slug}”` : `New comment on “${slug}”`,
+      kind: parentId ? `New reply on “${slug}”` : questionId ? `New answer on “${slug}”` : `New comment on “${slug}”`,
       name,
       email,
       detail: text,
-      link: new URL(`/${encodeURIComponent(locale)}/posts/${encodeURIComponent(slug)}#comments`, getPublicSiteUrl()).toString(),
+      link: new URL(linkPath, getPublicSiteUrl()).toString(),
     });
     return Response.json({ comment }, { status: 201 });
   } catch (error) {

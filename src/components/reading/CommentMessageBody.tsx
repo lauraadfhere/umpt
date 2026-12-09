@@ -34,6 +34,32 @@ function renderNodes(nodes: RichNode[]) {
             {kids}
           </blockquote>
         );
+      case "pre":
+        return (
+          <pre key={index} className="mt-2 overflow-x-auto whitespace-pre-wrap break-words rounded border border-[#e3e6e8] bg-[#f6f6f6] px-3 py-2 font-mono text-[13px] leading-[1.5] text-[#232629]">
+            {kids}
+          </pre>
+        );
+      case "code":
+        return (
+          <code key={index} className="rounded bg-[#e4e6e8] px-1 py-0.5 font-mono text-[0.88em] text-[#232629]">
+            {kids}
+          </code>
+        );
+      case "h2":
+        return (
+          <h2 key={index} className="mt-3 text-[18px] font-semibold">
+            {kids}
+          </h2>
+        );
+      case "h3":
+        return (
+          <h3 key={index} className="mt-3 text-[16px] font-semibold">
+            {kids}
+          </h3>
+        );
+      case "hr":
+        return <hr key={index} className="my-3 border-rule" />;
       case "ul":
         return (
           <ul key={index} className="list-disc ps-5">

@@ -93,7 +93,7 @@ function renderNode(node: RichNode, key: number, context: Context): React.ReactN
       );
     case "pre":
       return (
-        <pre key={key} dir="ltr" style={node.style} className="mt-3 overflow-x-auto border border-rule bg-[#f7f7f7] p-3 text-start font-mono text-[13px] leading-[1.55] text-text">
+        <pre key={key} dir="ltr" style={node.style} className="mt-3 overflow-x-auto rounded border border-[#e3e6e8] bg-[#f6f6f6] p-3 text-start font-mono text-[13px] leading-[1.5] text-[#232629]">
           {renderNodes(node.children, { ...context, inPre: true })}
         </pre>
       );
@@ -101,7 +101,7 @@ function renderNode(node: RichNode, key: number, context: Context): React.ReactN
       return context.inPre ? (
         <code key={key} style={node.style}>{children()}</code>
       ) : (
-        <code key={key} dir="ltr" style={node.style} className="bg-panel px-1 py-0.5 font-mono text-[0.88em]">{children()}</code>
+        <code key={key} dir="ltr" style={node.style} className="rounded bg-[#e4e6e8] px-1 py-0.5 font-mono text-[0.88em] text-[#232629]">{children()}</code>
       );
     case "hr":
       return <hr key={key} style={node.style} className="my-5 border-rule" />;

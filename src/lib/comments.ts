@@ -274,6 +274,49 @@ export async function deleteComment(id: string) {
   }
 }
 
+const QUESTION_SLUG_PREFIX = "question-";
+
+/** Extracts the VisitorQuestion id from a `question-{id}` comment slug; null for post slugs. */
+export function questionIdFromCommentSlug(slug: string): string | null {
+  const id = slug.startsWith(QUESTION_SLUG_PREFIX) ? slug.slice(QUESTION_SLUG_PREFIX.length) : "";
+  return OBJECT_ID.test(id) ? id : null;
+}
+
+/** Recounts approved question answers and writes answerCount back to the VisitorQuestion record. */
+export async function syncQuestionAnswerCount(commentId: string) {
+  if (!OBJECT_ID.test(commentId)) return;
+  const { url } = config();
+  const commentResponse = await fetch(`${url}/classes/${COMMENT_CLASS}/${commentId}`, { headers: writeHeaders(), cache: "no-store" });
+  const comment = (await commentResponse.json().catch(() => ({}))) as ParseRecord;
+  if (!commentResponse.ok || !comment.objectId) return;
+
+  const questionId = questionIdFromCommentSlug(textValue(comment.articleSlug)) ?? textValue(comment.articleId);
+  if (!questionId || !OBJECT_ID.test(questionId)) return;
+
+  const parameters = new URLSearchParams({
+    where: JSON.stringify({
+      $and: [
+        { $or: [{ articleSlug: `${QUESTION_SLUG_PREFIX}${questionId}` }, { articleId: questionId }] },
+        { isApproved: true },
+        { isDeleted: { $ne: true } },
+        { isReply: { $ne: true } },
+      ],
+    }),
+    count: "1",
+    limit: "0",
+  });
+  const countResponse = await fetch(`${url}/classes/${COMMENT_CLASS}?${parameters}`, { headers: writeHeaders(), cache: "no-store" });
+  const countBody = (await countResponse.json().catch(() => ({}))) as { count?: number };
+  if (!countResponse.ok) return;
+
+  await fetch(`${url}/classes/VisitorQuestion/${questionId}`, {
+    method: "PUT",
+    headers: writeHeaders(),
+    body: JSON.stringify({ answerCount: countBody.count ?? 0 }),
+    cache: "no-store",
+  }).catch(() => undefined);
+}
+
 export async function createCommentReply(parentId: string, message: string, authorName?: string) {
   const profile = await getProfileSettings();
   const replyAuthor = authorName?.trim() || profile.displayName || FALLBACK_SITE_AUTHOR_NAME;

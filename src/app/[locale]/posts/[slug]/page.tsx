@@ -15,6 +15,7 @@ import { namesMatch } from "@/lib/profile-config";
 import { articleJsonLd, breadcrumbJsonLd, localeUrl, metaDescription, pageMetadata } from "@/lib/seo";
 import { PageShell } from "@/components/layout/PageShell";
 import { PostBody } from "@/components/reading/PostBody";
+import { CodeCopyEnhancer } from "@/components/site/CodeCopyEnhancer";
 import { PostReadingShell } from "@/components/reading/PostReadingShell";
 import { PostComments } from "@/components/reading/PostComments";
 import { PostShareBar } from "@/components/reading/PostShareBar";
@@ -191,11 +192,13 @@ export default async function PostPage({ params }: Props) {
             </header>
 
             <div {...textProps}>
+              <CodeCopyEnhancer>
               <PostBody
                 excerpt={post.excerpt}
                 sections={body}
                 labels={{ abstract: t("abstract"), introduction: t("introduction"), fullText: t("fullText"), embed: t("embed") }}
               />
+              </CodeCopyEnhancer>
             </div>
 
             <div className="mt-10 space-y-8 border-t border-rule pt-6">
