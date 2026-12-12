@@ -8,6 +8,7 @@ type Labels = {
   prevPage: string;
   nextPage: string;
   pageOf: string;
+  pagesOf: string;
   previewEnd: string;
   buyNow: string;
   noBuyLink: string;
@@ -48,7 +49,8 @@ function ArrowButton({ direction, onClick, disabled, label }: { direction: "prev
 
 export function BookReader({ locale, slug, title, format, fileUrl, pages, buyUrl, labels, onClose }: Props) {
   const isPdf = format === "pdf" && Boolean(fileUrl);
-  const total = isPdf ? 1 : pages.length;
+  // Kindle-style two-page spread: each "page" shows two sections side by side.
+  const total = isPdf ? 1 : Math.max(1, Math.ceil(pages.length / 2));
   const [page, setPage] = useState(0);
   const [fontStep, setFontStep] = useState(0);
   const atEnd = !isPdf && total > 0 && page === total;
@@ -72,8 +74,12 @@ export function BookReader({ locale, slug, title, format, fileUrl, pages, buyUrl
 
   const percent = total > 0 ? Math.round(((Math.min(page, total - 1) + 1) / total) * 100) : 0;
   const pageLabel = useMemo(
-    () => labels.pageOf.replace("{current}", String(Math.min(page + 1, Math.max(total, 1)))).replace("{total}", String(Math.max(total, 1))),
-    [labels.pageOf, page, total],
+    () =>
+      labels.pagesOf
+        .replace("{from}", String(Math.min(page * 2 + 1, pages.length)))
+        .replace("{to}", String(Math.min(page * 2 + 2, pages.length)))
+        .replace("{total}", String(pages.length)),
+    [labels.pagesOf, page, pages.length],
   );
 
   const fontSizeClass = ["text-[15px] leading-7", "text-[17px] leading-8", "text-[19px] leading-9"][fontStep] ?? "text-[15px] leading-7";
@@ -135,7 +141,7 @@ export function BookReader({ locale, slug, title, format, fileUrl, pages, buyUrl
             <div className="absolute inset-y-0 right-2 z-10 flex items-center sm:right-5">
               <ArrowButton direction="next" onClick={() => go(1)} disabled={atEnd} label={labels.nextPage} />
             </div>
-            <div className="mx-auto w-full max-w-[820px] px-14 py-8 sm:px-20 sm:py-10">
+            <div className="mx-auto w-full max-w-[1180px] px-14 py-8 sm:px-20 sm:py-10">
               {atEnd ? (
                 <div className="flex min-h-[50vh] flex-col items-center justify-center gap-5 text-center">
                   <p className="text-[17px] font-semibold text-white/90">{labels.previewEnd}</p>
@@ -148,11 +154,16 @@ export function BookReader({ locale, slug, title, format, fileUrl, pages, buyUrl
                   )}
                 </div>
               ) : (
-                <article
-                  dir={locale === "ar" ? "rtl" : "ltr"}
-                  className={`site-rich break-words bg-white px-6 py-8 text-[#1a1a1a] shadow-2xl sm:px-12 sm:py-10 ${fontSizeClass} [&_a]:text-link [&_a]:underline [&_blockquote]:border-s-2 [&_blockquote]:border-neutral-300 [&_blockquote]:ps-4 [&_h1]:mb-6 [&_h1]:text-center [&_h1]:text-[24px] [&_h1]:font-bold [&_h1]:tracking-wide [&_h2]:mt-7 [&_h2]:text-[20px] [&_h2]:font-semibold [&_h3]:mt-6 [&_h3]:text-[17px] [&_h3]:font-semibold [&_li]:my-1.5 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:ps-7 [&_p]:mt-4 [&_p:first-child]:mt-0 [&_ul]:my-4 [&_ul]:list-disc [&_ul]:ps-7`}
-                  dangerouslySetInnerHTML={{ __html: pages[page] ?? "" }}
-                />
+                <div dir={locale === "ar" ? "rtl" : "ltr"} className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
+                  {[pages[page * 2], pages[page * 2 + 1]].map((html, index) => (
+                    <article
+                      key={index}
+                      dir={locale === "ar" ? "rtl" : "ltr"}
+                      className={`site-rich break-words bg-white px-6 py-8 text-[#1a1a1a] shadow-2xl sm:px-10 sm:py-10 ${fontSizeClass} ${html ? "" : "hidden md:block"} [&_a]:text-link [&_a]:underline [&_blockquote]:border-s-2 [&_blockquote]:border-neutral-300 [&_blockquote]:ps-4 [&_h1]:mb-6 [&_h1]:text-center [&_h1]:text-[24px] [&_h1]:font-bold [&_h1]:tracking-wide [&_h2]:mt-7 [&_h2]:text-[20px] [&_h2]:font-semibold [&_h3]:mt-6 [&_h3]:text-[17px] [&_h3]:font-semibold [&_li]:my-1.5 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:ps-7 [&_p]:mt-4 [&_p:first-child]:mt-0 [&_ul]:my-4 [&_ul]:list-disc [&_ul]:ps-7`}
+                      dangerouslySetInnerHTML={{ __html: html ?? "" }}
+                    />
+                  ))}
+                </div>
               )}
             </div>
           </>
@@ -179,7 +190,7 @@ export function BookReader({ locale, slug, title, format, fileUrl, pages, buyUrl
               className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-white/25 accent-[#f0c14b]"
             />
             <span className="shrink-0 text-[12px] tabular-nums text-white/75">
-              {atEnd ? `${total}/${total}` : pageLabel} · {percent}%
+              {atEnd ? `${pages.length}/${pages.length}` : pageLabel} · {percent}%
             </span>
           </div>
         </footer>

@@ -9,6 +9,7 @@ type Labels = {
   prevPage: string;
   nextPage: string;
   pageOf: string;
+  pagesOf: string;
   previewEnd: string;
   buyNow: string;
   noBuyLink: string;

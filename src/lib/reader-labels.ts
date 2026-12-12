@@ -7,6 +7,7 @@ export function bookReaderLabels(t: Translator, title: string) {
     prevPage: t("readerPrev"),
     nextPage: t("readerNext"),
     pageOf: t("readerPageOf", { current: "{current}", total: "{total}" }),
+    pagesOf: t("readerPagesOf", { from: "{from}", to: "{to}", total: "{total}" }),
     previewEnd: t("previewEnd"),
     buyNow: t("buyNow"),
     noBuyLink: t("noBuyLink"),

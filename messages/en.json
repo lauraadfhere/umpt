@@ -298,7 +298,8 @@
       "readerPageOf": "Page {current} of {total}",
       "readerFontIncrease": "Increase text size",
       "readerFontDecrease": "Decrease text size",
-      "readerNoPreview": "No preview is available for this book yet."
+      "readerNoPreview": "No preview is available for this book yet.",
+      "readerPagesOf": "Pages {from}–{to} of {total}"
     },
     "reviews": {
       "sectionTitle": "Reader reviews",

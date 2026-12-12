@@ -298,7 +298,8 @@
       "readerPageOf": "Página {current} de {total}",
       "readerFontIncrease": "Aumentar texto",
       "readerFontDecrease": "Reducir texto",
-      "readerNoPreview": "Aún no hay vista previa para este libro."
+      "readerNoPreview": "Aún no hay vista previa para este libro.",
+      "readerPagesOf": "Páginas {from}–{to} de {total}"
     },
     "reviews": {
       "sectionTitle": "Reseñas de lectores"

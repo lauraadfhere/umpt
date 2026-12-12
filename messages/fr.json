@@ -298,7 +298,8 @@
       "readerPageOf": "Page {current} sur {total}",
       "readerFontIncrease": "Agrandir le texte",
       "readerFontDecrease": "Réduire le texte",
-      "readerNoPreview": "Aucun aperçu n’est encore disponible pour ce livre."
+      "readerNoPreview": "Aucun aperçu n’est encore disponible pour ce livre.",
+      "readerPagesOf": "Pages {from}–{to} sur {total}"
     },
     "reviews": {
       "sectionTitle": "Avis des lecteurs"

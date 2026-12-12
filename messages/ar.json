@@ -298,7 +298,8 @@
       "readerPageOf": "صفحة {current} من {total}",
       "readerFontIncrease": "تكبير النص",
       "readerFontDecrease": "تصغير النص",
-      "readerNoPreview": "لا توجد معاينة لهذا الكتاب بعد."
+      "readerNoPreview": "لا توجد معاينة لهذا الكتاب بعد.",
+      "readerPagesOf": "الصفحات {from}–{to} من {total}"
     },
     "reviews": {
       "sectionTitle": "مراجعات القرّاء"
