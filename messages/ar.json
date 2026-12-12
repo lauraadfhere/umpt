@@ -1241,7 +1241,15 @@
     "answers": "{count, plural, =0 {لا توجد إجابات بعد} one {إجابة واحدة} two {إجابتان} few {# إجابات} many {# إجابة} other {# إجابات}}",
     "answerCountLabel": "{count, plural, one {إجابة} two {إجابتان} few {إجابات} many {إجابة} other {إجابات}}",
     "backToList": "كل الأسئلة",
-    "answersHeading": "الإجابات"
+    "answersHeading": "الإجابات",
+    "voteCountLabel": "{count, plural, zero {0 صوت} one {صوت واحد} two {صوتان} few {# أصوات} many {# صوتًا} other {# صوت}}",
+    "viewCountLabel": "{count, plural, zero {0 مشاهدة} one {مشاهدة واحدة} two {مشاهدتان} few {# مشاهدات} many {# مشاهدة} other {# مشاهدة}}",
+    "viewedTimes": "شوهد {count, plural, one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}}",
+    "voteGroup": "أصوات السؤال",
+    "upvote": "تصويت إيجابي",
+    "downvote": "تصويت سلبي",
+    "save": "حفظ هذا السؤال",
+    "voteScore": "{count, plural, zero {0 صوت} one {صوت واحد} two {صوتان} few {# أصوات} many {# صوتًا} other {# صوت}}"
   },
   "blogs": {
     "heroTitle": "المدونات",

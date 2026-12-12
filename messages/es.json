@@ -1241,7 +1241,15 @@
     "answers": "{count, plural, =0 {Sin respuestas aún} one {# respuesta} other {# respuestas}}",
     "answerCountLabel": "{count, plural, one {respuesta} other {respuestas}}",
     "backToList": "Todas las preguntas",
-    "answersHeading": "Respuestas"
+    "answersHeading": "Respuestas",
+    "voteCountLabel": "{count, plural, one {# voto} other {# votos}}",
+    "viewCountLabel": "{count, plural, one {# vista} other {# vistas}}",
+    "viewedTimes": "Visto {count, plural, one {# vez} other {# veces}}",
+    "voteGroup": "Votos de la pregunta",
+    "upvote": "Voto positivo",
+    "downvote": "Voto negativo",
+    "save": "Guardar esta pregunta",
+    "voteScore": "{count, plural, one {# voto} other {# votos}}"
   },
   "blogs": {
     "heroTitle": "Blogs",

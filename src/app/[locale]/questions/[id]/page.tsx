@@ -9,6 +9,7 @@ import { PageShell } from "@/components/layout/PageShell";
 import { SiteRichContent } from "@/components/site/SiteRichContent";
 import { CodeCopyEnhancer } from "@/components/site/CodeCopyEnhancer";
 import { PostComments } from "@/components/reading/PostComments";
+import { QuestionVoteRail } from "@/components/questions/QuestionVoteRail";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Link } from "@/i18n/navigation";
 
@@ -63,13 +64,18 @@ export default async function QuestionDetailPage({ params }: Props) {
               </>
             ) : null}
             {" · "}
+            {t("viewedTimes", { count: question.views })}
+            {" · "}
             {t("answers", { count: question.answerCount })}
           </p>
         </header>
-        <div className="mt-6">
-          <CodeCopyEnhancer>
-            <SiteRichContent html={sanitizeRichText(question.bodyHtml).html} />
-          </CodeCopyEnhancer>
+        <div className="mt-6 flex gap-4">
+          <QuestionVoteRail questionId={question.id} initialVotes={question.votes} />
+          <div className="min-w-0 flex-1">
+            <CodeCopyEnhancer>
+              <SiteRichContent html={sanitizeRichText(question.bodyHtml).html} />
+            </CodeCopyEnhancer>
+          </div>
         </div>
 
         <PostComments slug={`question-${question.id}`} postId={question.id} heading={t("answersHeading")} />

@@ -27,6 +27,8 @@ export default async function QuestionsPage({ params }: Props) {
     excerpt: item.excerpt,
     askerName: item.askerName,
     answerCount: item.answerCount,
+    votes: item.votes,
+    views: item.views,
     createdAt: item.createdAt,
   }));
 

@@ -16,6 +16,8 @@ export type VisitorQuestion = {
   askerEmail: string;
   locale: string | null;
   answerCount: number;
+  votes: number;
+  views: number;
   createdAt: string | null;
 };
 
@@ -38,6 +40,12 @@ function dateValue(value: unknown): string | null {
 function countValue(value: unknown) {
   const number = typeof value === "number" ? value : Number(value);
   return Number.isFinite(number) && number > 0 ? Math.floor(number) : 0;
+}
+
+/** Score may be negative — unlike counters it is not clamped at zero. */
+function voteValue(value: unknown) {
+  const number = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(number) ? Math.floor(number) : 0;
 }
 
 export function prepareQuestionBody(raw: string) {
@@ -91,6 +99,8 @@ function toQuestion(record: ParseRecord): VisitorQuestion {
     askerEmail: textValue(record.askerEmail),
     locale: textValue(record.locale) || null,
     answerCount: countValue(record.answerCount),
+    votes: voteValue(record.votes),
+    views: countValue(record.views),
     createdAt: dateValue(record.createdAt),
   };
 }
@@ -139,6 +149,8 @@ export async function createVisitorQuestion(input: QuestionInput): Promise<{ id:
       isApproved: false,
       isDeleted: false,
       answerCount: 0,
+      votes: 0,
+      views: 0,
     }),
     cache: "no-store",
   });
@@ -178,6 +190,40 @@ export async function setQuestionApproval(id: string, isApproved: boolean) {
     const body = (await response.json().catch(() => ({}))) as { error?: string };
     throw new Error(body.error || `Parse returned ${response.status}.`);
   }
+}
+
+/** Records an up/down vote on a question and returns the new score. */
+export async function voteQuestion(id: string, direction: "up" | "down") {
+  if (!OBJECT_ID.test(id)) throw new Error("Invalid question id.");
+  const { url } = config();
+  const response = await fetch(`${url}/classes/${CLASS}/${id}`, {
+    method: "PUT",
+    headers: writeHeaders(),
+    body: JSON.stringify({ votes: { __op: "Increment", amount: direction === "up" ? 1 : -1 } }),
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    const body = (await response.json().catch(() => ({}))) as { error?: string };
+    throw new Error(body.error || `Parse returned ${response.status}.`);
+  }
+  let updated = (await response.json().catch(() => ({}))) as ParseRecord;
+  if (!updated.objectId) {
+    const read = await fetch(`${url}/classes/${CLASS}/${id}`, { headers: writeHeaders(), cache: "no-store" });
+    updated = (await read.json().catch(() => ({}))) as ParseRecord;
+  }
+  return { votes: voteValue(updated.votes) };
+}
+
+/** Increments the view counter; fire-and-forget from the detail page. */
+export async function incrementQuestionViews(id: string) {
+  if (!OBJECT_ID.test(id)) return;
+  const { url } = config();
+  await fetch(`${url}/classes/${CLASS}/${id}`, {
+    method: "PUT",
+    headers: writeHeaders(),
+    body: JSON.stringify({ views: { __op: "Increment", amount: 1 } }),
+    cache: "no-store",
+  }).catch(() => undefined);
 }
 
 export async function deleteQuestion(id: string) {

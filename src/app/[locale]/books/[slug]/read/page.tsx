@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { getBookBySlug } from "@/lib/catalog";
-import { sanitizeRichText } from "@/lib/richtext";
+import { splitSamplePages } from "@/lib/book-sample-pages";
+import { bookReaderLabels } from "@/lib/reader-labels";
 import { BookReader } from "@/components/books/BookReader";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -20,13 +21,7 @@ export default async function BookReadPage({ params }: Props) {
   const book = await getBookBySlug(slug).catch(() => null);
   if (!book) notFound();
 
-  const pages =
-    book.sampleFormat === "epub" && book.sampleHtml
-      ? sanitizeRichText(book.sampleHtml)
-          .html.split(/<hr\s*\/?>/i)
-          .map((part) => part.trim())
-          .filter(Boolean)
-      : [];
+  const pages = book.sampleFormat === "epub" ? splitSamplePages(book.sampleHtml) : [];
 
   return (
     <div className="flex min-h-screen flex-col bg-[#1a1a1a]">
@@ -38,19 +33,7 @@ export default async function BookReadPage({ params }: Props) {
         fileUrl={book.sampleFileUrl}
         pages={pages}
         buyUrl={book.buyUrl || book.koboUrl || ""}
-        labels={{
-          backToBook: t("readerBack"),
-          prevPage: t("readerPrev"),
-          nextPage: t("readerNext"),
-          pageOf: t("readerPageOf", { current: "{current}", total: "{total}" }),
-          previewEnd: t("previewEnd"),
-          buyNow: t("buyNow"),
-          noBuyLink: t("noBuyLink"),
-          fontIncrease: t("readerFontIncrease"),
-          fontDecrease: t("readerFontDecrease"),
-          noPreview: t("readerNoPreview"),
-          pdfFrame: t("previewFrameTitle", { title: book.title }),
-        }}
+        labels={bookReaderLabels(t, book.title)}
       />
     </div>
   );

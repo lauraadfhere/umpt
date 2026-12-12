@@ -26,6 +26,8 @@ type Props = {
   pages: string[];
   buyUrl: string;
   labels: Labels;
+  /** When set the reader behaves like a modal: back/close call this instead of navigating. */
+  onClose?: () => void;
 };
 
 function ArrowButton({ direction, onClick, disabled, label }: { direction: "prev" | "next"; onClick: () => void; disabled: boolean; label: string }) {
@@ -44,7 +46,7 @@ function ArrowButton({ direction, onClick, disabled, label }: { direction: "prev
   );
 }
 
-export function BookReader({ locale, slug, title, format, fileUrl, pages, buyUrl, labels }: Props) {
+export function BookReader({ locale, slug, title, format, fileUrl, pages, buyUrl, labels, onClose }: Props) {
   const isPdf = format === "pdf" && Boolean(fileUrl);
   const total = isPdf ? 1 : pages.length;
   const [page, setPage] = useState(0);
@@ -62,10 +64,11 @@ export function BookReader({ locale, slug, title, format, fileUrl, pages, buyUrl
     function onKey(event: KeyboardEvent) {
       if (event.key === "ArrowLeft") go(-1);
       if (event.key === "ArrowRight") go(1);
+      if (event.key === "Escape") onClose?.();
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go]);
+  }, [go, onClose]);
 
   const percent = total > 0 ? Math.round(((Math.min(page, total - 1) + 1) / total) * 100) : 0;
   const pageLabel = useMemo(
@@ -79,12 +82,21 @@ export function BookReader({ locale, slug, title, format, fileUrl, pages, buyUrl
     <div className="flex min-h-screen flex-col text-white">
       {/* Top bar */}
       <header className="flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-black px-3 sm:px-5">
-        <Link href={`/books/${slug}`} className="flex items-center gap-2 text-[13px] font-semibold text-white/85 hover:text-white">
-          <svg viewBox="0 0 24 24" className="size-4 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-          {labels.backToBook}
-        </Link>
+        {onClose ? (
+          <button type="button" onClick={onClose} className="flex items-center gap-2 text-[13px] font-semibold text-white/85 hover:text-white">
+            <svg viewBox="0 0 24 24" className="size-4 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+            {labels.backToBook}
+          </button>
+        ) : (
+          <Link href={`/books/${slug}`} className="flex items-center gap-2 text-[13px] font-semibold text-white/85 hover:text-white">
+            <svg viewBox="0 0 24 24" className="size-4 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+            {labels.backToBook}
+          </Link>
+        )}
         <h1 className="min-w-0 flex-1 truncate text-center text-[14px] font-semibold text-white/90">{title}</h1>
         <div className="flex items-center gap-1.5">
           {!isPdf && total > 0 ? (
@@ -97,11 +109,19 @@ export function BookReader({ locale, slug, title, format, fileUrl, pages, buyUrl
               </button>
             </>
           ) : null}
-          <Link href={`/books/${slug}`} aria-label={labels.backToBook} className="rounded p-1.5 text-white/80 hover:bg-white/10">
-            <svg viewBox="0 0 24 24" className="size-4.5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" aria-hidden>
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </Link>
+          {onClose ? (
+            <button type="button" onClick={onClose} aria-label={labels.backToBook} className="rounded p-1.5 text-white/80 hover:bg-white/10">
+              <svg viewBox="0 0 24 24" className="size-4.5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          ) : (
+            <Link href={`/books/${slug}`} aria-label={labels.backToBook} className="rounded p-1.5 text-white/80 hover:bg-white/10">
+              <svg viewBox="0 0 24 24" className="size-4.5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </Link>
+          )}
         </div>
       </header>
 

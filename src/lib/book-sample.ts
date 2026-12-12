@@ -5,7 +5,7 @@ import { PDFDocument } from "pdf-lib";
 import JSZip from "jszip";
 import { sanitizeRichText } from "@/lib/richtext";
 
-export const SAMPLE_MAX_PAGES = 5;
+export const SAMPLE_MAX_PAGES = 10;
 export const SAMPLE_FORMATS = ["pdf", "epub"] as const;
 export type BookSampleFormat = (typeof SAMPLE_FORMATS)[number];
 

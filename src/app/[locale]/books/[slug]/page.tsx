@@ -11,6 +11,9 @@ import { BookMetadataBar } from "@/components/books/BookMetadataBar";
 import { BookPurchaseCard } from "@/components/books/BookPurchaseCard";
 import { BookInteriorGallery } from "@/components/books/BookInteriorGallery";
 import { BookSamplePreview } from "@/components/books/BookSamplePreview";
+import { BookReaderLauncher } from "@/components/books/BookReaderLauncher";
+import { splitSamplePages } from "@/lib/book-sample-pages";
+import { bookReaderLabels } from "@/lib/reader-labels";
 import { BookQuestions } from "@/components/books/BookQuestions";
 import { BookReviews } from "@/components/books/BookReviews";
 
@@ -61,14 +64,17 @@ export default async function BookDetailPage({ params }: Props) {
               className="mx-auto aspect-[2/3] w-full max-w-[420px] lg:mx-0 lg:max-w-[200px]"
             />
             {book.sampleFormat && (book.sampleFileUrl || book.sampleHtml) ? (
-              <a
-                href={`/${locale}/books/${encodeURIComponent(book.slug)}/read`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full max-w-[420px] self-center border border-rule bg-panel px-4 py-2.5 text-center text-[14px] font-semibold text-text hover:border-link hover:text-link lg:max-w-[200px]"
-              >
-                {tDetail("readSample")} ↗
-              </a>
+              <BookReaderLauncher
+                locale={locale}
+                slug={book.slug}
+                title={book.title}
+                format={book.sampleFormat}
+                fileUrl={book.sampleFileUrl}
+                pages={splitSamplePages(book.sampleHtml)}
+                buyUrl={book.buyUrl || book.koboUrl || ""}
+                labels={bookReaderLabels(tDetail, book.title)}
+                triggerLabel={tDetail("readSample")}
+              />
             ) : book.sampleUrl ? (
               <a
                 href={book.sampleUrl}

@@ -30,16 +30,18 @@ function enhance(container: HTMLElement | null, copyLabel: string, copiedLabel: 
 
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = copyLabel;
+    const iconSvg = `<svg viewBox="0 0 18 18" aria-hidden="true" style="width:12px;height:12px;fill:currentColor"><path d="M11 1H3a2 2 0 0 0-2 2v11h2V3h8V1zm3 3H7a2 2 0 0 0-2 2v9c0 1.1.9 2 2 2h7a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 11H7V6h7v9z"/></svg>`;
+    button.innerHTML = `${iconSvg}<span>${copyLabel}</span>`;
     button.setAttribute("aria-label", copyLabel);
     button.className =
-      "absolute end-2 top-2 border border-[#d6d9dc] bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-[#525960] transition hover:bg-[#f6f6f6] hover:text-[#232629]";
+      "absolute end-2 top-2 inline-flex items-center gap-1 rounded border border-[#d6d9dc] bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-[#525960] transition hover:bg-[#f6f6f6] hover:text-[#232629]";
+    const label = button.querySelector("span")!;
     button.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(pre.innerText);
-        button.textContent = copiedLabel;
+        label.textContent = copiedLabel;
         setTimeout(() => {
-          button.textContent = copyLabel;
+          label.textContent = copyLabel;
         }, 1600);
       } catch {
         const selection = window.getSelection();

@@ -1,5 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { sanitizeRichText } from "@/lib/richtext";
+import { splitSamplePages } from "@/lib/book-sample-pages";
+import { bookReaderLabels } from "@/lib/reader-labels";
+import { BookReaderLauncher } from "@/components/books/BookReaderLauncher";
 
 type Props = {
   locale: string;
@@ -13,16 +16,32 @@ type Props = {
   koboUrl?: string;
 };
 
-function ReaderLink({ locale, slug, label }: { locale: string; slug: string; label: string }) {
+type ReaderLauncherProps = {
+  locale: string;
+  slug: string;
+  format: string;
+  fileUrl: string;
+  html: string;
+  bookTitle: string;
+  purchaseUrl: string;
+  label: string;
+};
+
+async function ReaderLauncherLink({ locale, slug, format, fileUrl, html, bookTitle, purchaseUrl, label }: ReaderLauncherProps) {
+  const t = await getTranslations("books.detail");
   return (
-    <a
-      href={`/${locale}/books/${encodeURIComponent(slug)}/read`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="border border-rule bg-white px-4 py-2 text-[13px] font-semibold text-text hover:border-link hover:text-link"
-    >
-      {label} ↗
-    </a>
+    <BookReaderLauncher
+      variant="link"
+      locale={locale}
+      slug={slug}
+      title={bookTitle}
+      format={format}
+      fileUrl={fileUrl}
+      pages={splitSamplePages(html)}
+      buyUrl={purchaseUrl}
+      labels={bookReaderLabels(t, bookTitle)}
+      triggerLabel={label}
+    />
   );
 }
 
@@ -39,7 +58,16 @@ export async function BookSamplePreview({ locale, slug, format, fileUrl, html, u
           <h2 id="book-sample-heading" className="text-[22px] font-semibold text-text sm:text-[25px]">
             {t("previewTitle")}
           </h2>
-          <ReaderLink locale={locale} slug={slug} label={t("openReader")} />
+          <ReaderLauncherLink
+            locale={locale}
+            slug={slug}
+            format={format}
+            fileUrl={fileUrl}
+            html={html}
+            bookTitle={bookTitle}
+            purchaseUrl={purchaseUrl}
+            label={t("openReader")}
+          />
         </div>
         <p className="mt-1 text-[14px] text-muted">
           {pageCount ? t("previewPages", { count: pageCount }) : t("previewHint")}
@@ -61,7 +89,16 @@ export async function BookSamplePreview({ locale, slug, format, fileUrl, html, u
           <h2 id="book-sample-heading" className="text-[22px] font-semibold text-text sm:text-[25px]">
             {t("previewTitle")}
           </h2>
-          <ReaderLink locale={locale} slug={slug} label={t("openReader")} />
+          <ReaderLauncherLink
+            locale={locale}
+            slug={slug}
+            format={format}
+            fileUrl={fileUrl}
+            html={html}
+            bookTitle={bookTitle}
+            purchaseUrl={purchaseUrl}
+            label={t("openReader")}
+          />
         </div>
         <p className="mt-1 text-[14px] text-muted">
           {pageCount ? t("previewSections", { count: pageCount }) : t("previewHint")}

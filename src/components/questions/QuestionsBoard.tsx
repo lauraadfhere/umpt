@@ -13,6 +13,8 @@ type Question = {
   excerpt: string;
   askerName: string;
   answerCount: number;
+  votes: number;
+  views: number;
   createdAt: string | null;
 };
 
@@ -34,7 +36,7 @@ export function QuestionsBoard({ initial }: { initial: Question[] }) {
   }, []);
 
   useEffect(() => {
-    setQuestions(initial);
+    queueMicrotask(() => setQuestions(initial));
   }, [initial]);
 
   return (
@@ -54,9 +56,22 @@ export function QuestionsBoard({ initial }: { initial: Question[] }) {
         <ul className="divide-y divide-rule border border-rule bg-white">
           {questions.map((question) => (
             <li key={question.id} className="flex gap-4 px-4 py-4 sm:px-5">
-              <div className="flex w-[84px] shrink-0 flex-col items-end gap-1 pt-0.5 text-[13px] text-muted sm:w-[96px]">
-                <span className="font-semibold text-text">{question.answerCount}</span>
-                <span>{t("answerCountLabel", { count: question.answerCount })}</span>
+              <div className="flex w-[84px] shrink-0 flex-col items-end gap-1 pt-0.5 text-end text-[13px] sm:w-[96px]">
+                <span className={question.votes === 0 ? "text-muted" : "font-semibold text-text"}>
+                  {t("voteCountLabel", { count: question.votes })}
+                </span>
+                <span
+                  className={
+                    question.answerCount > 0
+                      ? "rounded-sm border border-[#2f6f44] bg-[#2f6f44] px-1.5 py-0.5 text-[12px] font-semibold text-white"
+                      : "text-muted"
+                  }
+                >
+                  {t("answerCountLabel", { count: question.answerCount })}
+                </span>
+                <span className={question.views > 0 ? "text-[#9c4f00]" : "text-muted"}>
+                  {t("viewCountLabel", { count: question.views })}
+                </span>
               </div>
               <div className="min-w-0 flex-1">
                 <h3 className="text-[16px] leading-snug font-semibold text-text sm:text-[17px]">

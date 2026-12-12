@@ -168,7 +168,7 @@ function CommentReplyBlock({
                 className="inline-flex min-h-11 min-w-11 touch-manipulation items-center justify-center gap-1.5 rounded-sm px-2 text-muted hover:text-link disabled:opacity-50"
                 aria-label={t("like")}
               >
-                <span aria-hidden>▲</span>
+                <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 fill-current"><path d="M3 17h18L12 6z" /></svg>
                 <span>{comment.likes}</span>
               </button>
               <button
@@ -178,7 +178,7 @@ function CommentReplyBlock({
                 className="inline-flex min-h-11 min-w-11 touch-manipulation items-center justify-center gap-1.5 rounded-sm px-2 text-muted hover:text-new disabled:opacity-50"
                 aria-label={t("dislike")}
               >
-                <span aria-hidden>▼</span>
+                <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 fill-current"><path d="M3 7h18l-9 11z" /></svg>
                 <span>{comment.dislikes}</span>
               </button>
               <InlineReplyForm parentId={comment.id} canReply={canReply} onSubmit={onSubmitReply} t={t} />
