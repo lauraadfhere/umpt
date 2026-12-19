@@ -285,7 +285,21 @@ export function BackupSettingsForm({ initial }: { initial: BackupPublicSettings 
                     <td className="whitespace-nowrap py-2.5 pe-4 tabular-nums text-muted">{backup.createdAt ? new Date(backup.createdAt).toLocaleString() : t("dateUnknown")}</td>
                     <td className="whitespace-nowrap py-2.5 pe-4 text-right tabular-nums text-muted">{backup.size ? `${(backup.size / 1024 / 1024).toFixed(1)} MB` : t("sizeUnknown")}</td>
                     <td className="py-2.5 text-right">
-                      <button type="button" disabled={busy || saving} onClick={() => void restore({ provider: backup.provider, id: backup.id })} className="border border-rule px-3 py-1.5 text-[13px] font-semibold text-text hover:bg-panel disabled:opacity-50">{t("restore")}</button>
+                      <div className="flex items-center justify-end gap-2">
+                        <a
+                          href={`/api/admin/backups?provider=${encodeURIComponent(backup.provider)}&id=${encodeURIComponent(backup.id)}`}
+                          title={t("downloadBackup")}
+                          aria-label={t("downloadBackup")}
+                          className="inline-flex items-center border border-rule p-2 text-text hover:bg-panel"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                          </svg>
+                        </a>
+                        <button type="button" disabled={busy || saving} onClick={() => void restore({ provider: backup.provider, id: backup.id })} className="border border-rule px-3 py-1.5 text-[13px] font-semibold text-text hover:bg-panel disabled:opacity-50">{t("restore")}</button>
+                      </div>
                     </td>
                   </tr>
                 ))}

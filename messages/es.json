@@ -1117,6 +1117,7 @@
       "createTitle": "Crear una copia cifrada",
       "encryptedHint": "Cada archivo se comprime y protege con AES-256-GCM antes de descargarlo o subirlo.",
       "download": "Descargar copia cifrada",
+      "downloadBackup": "Descargar copia",
       "saveDrive": "Guardar en Google Drive",
       "saveS3": "Guardar en S3 / R2",
       "createError": "No se pudo crear la copia.",

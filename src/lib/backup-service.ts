@@ -63,11 +63,27 @@ async function exportClass(className: string): Promise<ParseRecord[]> {
   return records;
 }
 
+function schemasByName(response: Record<string, unknown>): Record<string, Record<string, unknown>> {
+  const results = response.results;
+  const map: Record<string, Record<string, unknown>> = {};
+  if (Array.isArray(results)) {
+    for (const entry of results) {
+      if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
+      const schema = entry as Record<string, unknown>;
+      if (typeof schema.className === "string" && schema.className) map[schema.className] = schema;
+    }
+  } else if (results && typeof results === "object") {
+    for (const [className, schema] of Object.entries(results as Record<string, unknown>)) {
+      if (schema && typeof schema === "object" && !Array.isArray(schema)) map[className] = schema as Record<string, unknown>;
+    }
+  }
+  if (!Object.keys(map).length) throw new Error("Parse did not return valid class schemas.");
+  return map;
+}
+
 export async function createBackupArchive(): Promise<{ archive: Buffer; backupId: string; createdAt: string }> {
   assertMasterKey();
-  const schemaResponse = await parseRequest("/schemas");
-  const rawSchemas = schemaResponse.results;
-  if (!rawSchemas || typeof rawSchemas !== "object" || Array.isArray(rawSchemas)) throw new Error("Parse did not return valid class schemas.");
+  const rawSchemas = schemasByName(await parseRequest("/schemas"));
 
   const schemas: Record<string, unknown> = {};
   const classes: Record<string, ParseRecord[]> = {};
@@ -137,13 +153,14 @@ function mapReferences(value: unknown, idMap: Map<string, string>, missing: { co
 
 async function executeBatch(operations: { method: string; path: string; body: Record<string, unknown> }[]) {
   const { url } = config();
+  const mount = new URL(url).pathname.replace(/\/+$/, "");
   const results: Record<string, unknown>[] = [];
   for (let offset = 0; offset < operations.length; offset += PARSE_BATCH_SIZE) {
     const chunk = operations.slice(offset, offset + PARSE_BATCH_SIZE);
     const response = await fetchWithTimeout(`${url}/batch`, {
       method: "POST",
       headers: writeHeaders(),
-      body: JSON.stringify({ requests: chunk }),
+      body: JSON.stringify({ requests: chunk.map((op) => ({ ...op, path: `${mount}${op.path}` })) }),
       cache: "no-store",
       timeoutMs: 120_000,
     });
@@ -172,7 +189,7 @@ async function getRestoreMap(backupId: string, className: string) {
   const mappingIds = new Map<string, string>();
   let cursor = "";
   while (true) {
-    const where = { backupId, className, ...(cursor ? { sourceObjectId: { $gt: cursor } } : {}) };
+    const where = { backupId, targetClass: className, ...(cursor ? { sourceObjectId: { $gt: cursor } } : {}) };
     const parameters = new URLSearchParams({ where: JSON.stringify(where), limit: String(PARSE_PAGE_SIZE), order: "sourceObjectId" });
     const response = await parseRequest(`/classes/${RESTORE_MAP_CLASS}?${parameters}`);
     const page = Array.isArray(response.results) ? response.results as ParseRecord[] : [];
@@ -213,12 +230,7 @@ export async function restoreBackupArchive(bytes: Buffer) {
   assertMasterKey();
   if (bytes.byteLength > MAX_BACKUP_ARCHIVE_BYTES) throw new Error("The backup file exceeds the 250 MB limit.");
   const archive = archivePayload(bytes);
-  const schemaResponse = await parseRequest("/schemas");
-  const schemaResults = schemaResponse.results;
-  if (!schemaResults || typeof schemaResults !== "object" || Array.isArray(schemaResults)) {
-    throw new Error("Parse did not return valid class schemas.");
-  }
-  const existingSchemas = schemaResults as Record<string, unknown>;
+  const existingSchemas = schemasByName(await parseRequest("/schemas"));
   for (const [className, schema] of Object.entries(archive.schemas)) {
     if (className.startsWith("_") || INTERNAL_CLASSES.has(className) || existingSchemas[className]) continue;
     const definition = schema as Record<string, unknown>;
@@ -240,7 +252,7 @@ export async function restoreBackupArchive(bytes: Buffer) {
       body: JSON.stringify({
         fields: {
           backupId: { type: "String" },
-          className: { type: "String" },
+          targetClass: { type: "String" },
           sourceObjectId: { type: "String" },
           targetObjectId: { type: "String" },
           needsReferenceRestore: { type: "Boolean" },
@@ -282,7 +294,7 @@ export async function restoreBackupArchive(bytes: Buffer) {
         mapOps.push({
           method: "POST",
           path: `/classes/${RESTORE_MAP_CLASS}`,
-          body: { backupId: archive.backupId, className, sourceObjectId: oldId, targetObjectId: oldId, needsReferenceRestore: false },
+          body: { backupId: archive.backupId, targetClass: className, sourceObjectId: oldId, targetObjectId: oldId, needsReferenceRestore: false },
         });
       } else {
         pending.push({ oldId, fields: scalarFields(record), hasReferences: hasReferences(record) });
@@ -308,7 +320,7 @@ export async function restoreBackupArchive(bytes: Buffer) {
         path: `/classes/${RESTORE_MAP_CLASS}`,
         body: {
           backupId: archive.backupId,
-          className,
+          targetClass: className,
           sourceObjectId: oldId,
           targetObjectId: targetId,
           needsReferenceRestore: referenceIds.has(oldId),
@@ -517,6 +529,22 @@ export async function listBackups(provider: "drive" | "s3"): Promise<BackupListI
     createdAt: file.LastModified?.toISOString() ?? "",
     size: file.Size ?? null,
   }));
+}
+
+export async function cloudBackupFileName(provider: "drive" | "s3", id: string) {
+  if (provider === "s3") {
+    const name = id.split("/").pop() ?? "";
+    return name.endsWith(".umptbackup") ? name : `umpt-backup-${id.slice(0, 8)}.umptbackup`;
+  }
+  const credentials = await resolvedBackupCredentials();
+  const token = await driveToken(credentials);
+  const response = await fetchWithTimeout(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?fields=name`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+    timeoutMs: 15_000,
+  });
+  const body = await response.json().catch(() => ({})) as { name?: string };
+  return body.name?.endsWith(".umptbackup") ? body.name : `umpt-backup-${id.slice(0, 8)}.umptbackup`;
 }
 
 export async function loadCloudBackup(provider: "drive" | "s3", id: string) {

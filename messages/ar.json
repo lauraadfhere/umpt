@@ -1117,6 +1117,7 @@
       "createTitle": "إنشاء نسخة احتياطية مشفّرة",
       "encryptedHint": "يتم ضغط كل أرشيف وحمايته بتشفير AES-256-GCM قبل التنزيل أو الرفع.",
       "download": "تنزيل نسخة مشفّرة",
+      "downloadBackup": "تنزيل النسخة",
       "saveDrive": "الحفظ في Google Drive",
       "saveS3": "الحفظ في S3 / R2",
       "createError": "تعذّر إنشاء النسخة الاحتياطية.",

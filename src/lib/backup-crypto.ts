@@ -3,7 +3,7 @@ import { gunzipSync, gzipSync } from "node:zlib";
 
 const ARCHIVE_MAGIC = Buffer.from("UMPTBACKUP1\n", "ascii");
 export const MAX_BACKUP_ARCHIVE_BYTES = 250 * 1024 * 1024;
-const MAX_BACKUP_JSON_BYTES = 500 * 1024 * 1024;
+const MAX_BACKUP_JSON_BYTES = 128 * 1024 * 1024;
 
 function encryptionKey() {
   const secret = process.env.BACKUP_ENCRYPTION_KEY;

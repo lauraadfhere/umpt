@@ -1144,6 +1144,7 @@
       "createTitle": "Create an encrypted backup",
       "encryptedHint": "Each archive is compressed and protected with AES-256-GCM before download or upload.",
       "download": "Download encrypted backup",
+      "downloadBackup": "Download backup",
       "saveDrive": "Save to Google Drive",
       "saveS3": "Save to S3 / R2",
       "createError": "Unable to create the backup.",

@@ -1117,6 +1117,7 @@
       "createTitle": "Créer une sauvegarde chiffrée",
       "encryptedHint": "Chaque archive est compressée puis protégée avec AES-256-GCM avant téléchargement ou envoi.",
       "download": "Télécharger une sauvegarde chiffrée",
+      "downloadBackup": "Télécharger la sauvegarde",
       "saveDrive": "Enregistrer sur Google Drive",
       "saveS3": "Enregistrer sur S3 / R2",
       "createError": "Impossible de créer la sauvegarde.",

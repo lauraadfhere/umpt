@@ -1,7 +1,7 @@
 import { isAdmin, isSameOriginRequest } from "@/lib/admin-auth";
 import { getPublicBackupSettings } from "@/lib/backup-config";
 import { MAX_BACKUP_ARCHIVE_BYTES } from "@/lib/backup-crypto";
-import { backupName, createBackupArchive, listBackups, loadCloudBackup, restoreBackupArchive, uploadBackup } from "@/lib/backup-service";
+import { backupName, cloudBackupFileName, createBackupArchive, listBackups, loadCloudBackup, restoreBackupArchive, uploadBackup } from "@/lib/backup-service";
 import type { BackupListItem } from "@/lib/backup-types";
 
 export const runtime = "nodejs";
@@ -13,9 +13,23 @@ function provider(value: unknown): Provider | null {
   return value === "drive" || value === "s3" ? value : null;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   if (!(await isAdmin())) return Response.json({ error: "Unauthorized." }, { status: 401 });
   try {
+    const { searchParams } = new URL(request.url);
+    const source = provider(searchParams.get("provider"));
+    const id = searchParams.get("id");
+    if (source || id) {
+      if (!source || !id) return Response.json({ error: "Choose a valid cloud backup." }, { status: 400 });
+      const [bytes, name] = await Promise.all([loadCloudBackup(source, id), cloudBackupFileName(source, id)]);
+      return new Response(new Uint8Array(bytes), {
+        headers: {
+          "Content-Type": "application/vnd.umpt.backup",
+          "Content-Disposition": `attachment; filename="${name}"`,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
     const settings = await getPublicBackupSettings();
     const providers: Provider[] = [];
     if (settings.driveConnected) providers.push("drive");
