@@ -28,9 +28,9 @@ export function BookCard({ book }: { book: Book }) {
           </Link>
         </h3>
         {book.year && <p className="mt-1 text-[12px] text-muted">{book.year}</p>}
-        {book.buyUrl ? (
+        {book.storefrontLinks?.[0]?.url || book.buyUrl ? (
           <a
-            href={book.buyUrl}
+            href={book.storefrontLinks?.[0]?.url || book.buyUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-2 inline-block text-[12px] font-medium text-link underline underline-offset-2 hover:text-link-hover"

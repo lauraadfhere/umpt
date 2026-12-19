@@ -7,6 +7,13 @@ import { useState, type FormEvent } from "react";
 import type { AdminBook } from "@/lib/admin-books";
 import { EMPTY_BOOK_DETAILS } from "@/lib/book-details";
 import { uploadAdminImage, uploadBookSample } from "@/lib/client-upload";
+import {
+  STOREFRONT_PLATFORMS,
+  parseStorefrontLinks,
+  storefrontPlaceholder,
+  type StorefrontLink,
+  type StorefrontPlatformId,
+} from "@/lib/storefront-links";
 import { Panel } from "@/components/ui/SectionTitle";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 
@@ -67,8 +74,9 @@ export function BookForm({ mode, initial }: { mode: "create" | "edit"; initial?:
   const [year, setYear] = useState(initial?.year ?? "");
   const [excerpt, setExcerpt] = useState(initial?.excerpt ?? "");
   const [cover, setCover] = useState(initial?.cover ?? "");
-  const [buyUrl, setBuyUrl] = useState(initial?.buyUrl ?? "");
-  const [koboUrl, setKoboUrl] = useState(initial?.koboUrl ?? "");
+  const [storefrontLinks, setStorefrontLinks] = useState<StorefrontLink[]>(() =>
+    parseStorefrontLinks(initial?.storefrontLinks, { buyUrl: initial?.buyUrl, koboUrl: initial?.koboUrl }),
+  );
   const [isNew, setIsNew] = useState(initial?.isNew ?? false);
   const [details, setDetails] = useState(detailState(initial));
   const [coverUploading, setCoverUploading] = useState(false);
@@ -146,12 +154,36 @@ export function BookForm({ mode, initial }: { mode: "create" | "edit"; initial?:
     setDetails((current) => ({ ...current, sampleFormat: "", sampleFileUrl: "", sampleHtml: "", sampleUnits: "" }));
   }
 
+  function availablePlatforms(exceptIndex?: number): StorefrontPlatformId[] {
+    const used = new Set(storefrontLinks.map((link, index) => (index === exceptIndex ? "" : link.platform)).filter(Boolean));
+    return STOREFRONT_PLATFORMS.map((entry) => entry.id).filter((id) => !used.has(id));
+  }
+
+  function addStorefrontLink() {
+    const next = availablePlatforms()[0];
+    if (!next) return;
+    setStorefrontLinks((current) => [...current, { platform: next, url: "" }]);
+  }
+
+  function updateStorefrontPlatform(index: number, platform: StorefrontPlatformId) {
+    setStorefrontLinks((current) => current.map((link, i) => (i === index ? { ...link, platform } : link)));
+  }
+
+  function updateStorefrontUrl(index: number, url: string) {
+    setStorefrontLinks((current) => current.map((link, i) => (i === index ? { ...link, url } : link)));
+  }
+
+  function removeStorefrontLink(index: number) {
+    setStorefrontLinks((current) => current.filter((_, i) => i !== index));
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError("");
     try {
-      const payload = { title, slug, authors, year, excerpt, cover, buyUrl, koboUrl, isNew, ...details };
+      const links = storefrontLinks.filter((link) => link.url.trim());
+      const payload = { title, slug, authors, year, excerpt, cover, storefrontLinks: links, isNew, ...details };
       const response = await fetch(mode === "create" ? "/api/admin/books" : `/api/admin/books/${initial?.id}`, {
         method: mode === "create" ? "POST" : "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -305,10 +337,65 @@ export function BookForm({ mode, initial }: { mode: "create" | "edit"; initial?:
         <p className="mb-4 text-[13px] text-muted">{t("productHint")}</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label htmlFor="book-kobo-url" className={labelClass}>
-              {t("koboUrl")}
-            </label>
-            <input id="book-kobo-url" type="url" inputMode="url" maxLength={500} placeholder="https://www.kobo.com/…" value={koboUrl} onChange={(event) => setKoboUrl(event.target.value)} className={inputClass} />
+            <p className={labelClass}>{t("storefrontLinks")}</p>
+            <p className="mb-3 text-[12px] text-muted">{t("storefrontLinksHint")}</p>
+            <div className="space-y-3">
+              {storefrontLinks.map((link, index) => {
+                const options = [
+                  STOREFRONT_PLATFORMS.find((entry) => entry.id === link.platform)!,
+                  ...STOREFRONT_PLATFORMS.filter((entry) => availablePlatforms(index).includes(entry.id)),
+                ].filter((entry, i, list) => list.findIndex((item) => item.id === entry.id) === i);
+                return (
+                  <div key={`${link.platform}-${index}`} className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <label className="sr-only" htmlFor={`book-store-platform-${index}`}>
+                      {t("storefrontPlatform")}
+                    </label>
+                    <select
+                      id={`book-store-platform-${index}`}
+                      value={link.platform}
+                      onChange={(event) => updateStorefrontPlatform(index, event.target.value as StorefrontPlatformId)}
+                      className={`${inputClass} sm:max-w-[180px]`}
+                    >
+                      {options.map((entry) => (
+                        <option key={entry.id} value={entry.id}>
+                          {entry.label}
+                        </option>
+                      ))}
+                    </select>
+                    <label className="sr-only" htmlFor={`book-store-url-${index}`}>
+                      {t("storefrontUrl")}
+                    </label>
+                    <input
+                      id={`book-store-url-${index}`}
+                      type="url"
+                      inputMode="url"
+                      maxLength={500}
+                      placeholder={storefrontPlaceholder(link.platform)}
+                      value={link.url}
+                      onChange={(event) => updateStorefrontUrl(index, event.target.value)}
+                      className={inputClass}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeStorefrontLink(index)}
+                      className="shrink-0 px-3 py-2 text-[13px] font-semibold text-new hover:underline"
+                    >
+                      {t("storefrontRemove")}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+            {availablePlatforms().length ? (
+              <button
+                type="button"
+                onClick={addStorefrontLink}
+                className="mt-3 border border-rule bg-panel px-3 py-2 text-[13px] font-semibold text-text hover:border-link hover:text-link"
+              >
+                {t("storefrontAdd")}
+              </button>
+            ) : null}
+            {!storefrontLinks.length ? <p className="mt-2 text-[13px] text-muted">{t("storefrontEmpty")}</p> : null}
           </div>
           <div>
             <label htmlFor="book-isbn" className={labelClass}>
@@ -364,19 +451,6 @@ export function BookForm({ mode, initial }: { mode: "create" | "edit"; initial?:
               {t("publisher")}
             </label>
             <input id="book-publisher" value={details.publisher} onChange={(event) => setDetail("publisher", event.target.value)} className={inputClass} />
-          </div>
-          <div className="sm:col-span-2">
-            <label htmlFor="book-buy" className={labelClass}>
-              {t("buyUrl")}
-            </label>
-            <input
-              id="book-buy"
-              type="url"
-              value={buyUrl}
-              onChange={(event) => setBuyUrl(event.target.value)}
-              placeholder="https://www.amazon.com/dp/..."
-              className={inputClass}
-            />
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="book-sample" className={labelClass}>

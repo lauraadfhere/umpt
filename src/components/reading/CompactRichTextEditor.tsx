@@ -38,6 +38,14 @@ export function CompactRichTextEditor({ id, label, placeholder, value, onChange 
     sync();
   }
 
+  /** Toggles the current block between a code block (<pre>) and a normal paragraph. */
+  function toggleCode() {
+    editor.current?.focus();
+    const current = document.queryCommandValue("formatBlock").replace(/[<>]/g, "").toLowerCase();
+    document.execCommand("formatBlock", false, current === "pre" ? "p" : "pre");
+    sync();
+  }
+
   function paste(event: React.ClipboardEvent<HTMLDivElement>) {
     event.preventDefault();
     document.execCommand("insertText", false, event.clipboardData.getData("text/plain"));
@@ -92,6 +100,18 @@ export function CompactRichTextEditor({ id, label, placeholder, value, onChange 
             className="flex h-8 min-w-8 touch-manipulation items-center justify-center px-1.5 text-muted hover:bg-white hover:text-text"
           >
             <span className="text-[12px] font-semibold">Link</span>
+          </button>
+          <button
+            type="button"
+            title={t("code")}
+            aria-label={t("code")}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={toggleCode}
+            className="flex h-8 min-w-8 touch-manipulation items-center justify-center px-1.5 text-muted hover:bg-white hover:text-text"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" />
+            </svg>
           </button>
         </div>
         <div

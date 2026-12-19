@@ -4,7 +4,6 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 
 const ENHANCED_ATTR = "data-code-enhanced";
-const MAX_HEIGHT = 320;
 
 function enhance(container: HTMLElement | null, copyLabel: string, copiedLabel: string) {
   if (!container) return;
@@ -13,35 +12,38 @@ function enhance(container: HTMLElement | null, copyLabel: string, copiedLabel: 
 
     const wrapper = document.createElement("div");
     wrapper.setAttribute(ENHANCED_ATTR, "true");
-    wrapper.className = "relative my-3";
+    wrapper.className = "code-snippet relative my-4";
 
-    pre.style.maxHeight = `${MAX_HEIGHT}px`;
+    pre.style.maxHeight = "";
     pre.style.overflow = "auto";
     pre.style.margin = "0";
-    pre.style.padding = "12px 14px";
-    pre.style.background = "#f6f6f6";
-    pre.style.border = "1px solid #e3e6e8";
-    pre.style.borderRadius = "4px";
-    pre.style.color = "#232629";
-    pre.style.fontSize = "13px";
-    pre.style.lineHeight = "1.5";
+    pre.style.padding = "40px 16px 16px";
+    pre.style.background = "#f6f8fa";
+    pre.style.border = "1px solid #e5e7eb";
+    pre.style.borderRadius = "8px";
+    pre.style.color = "#1f2328";
+    pre.style.fontSize = "13.5px";
+    pre.style.lineHeight = "1.55";
     pre.style.whiteSpace = "pre";
-    pre.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+    pre.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
 
     const button = document.createElement("button");
     button.type = "button";
-    const iconSvg = `<svg viewBox="0 0 18 18" aria-hidden="true" style="width:12px;height:12px;fill:currentColor"><path d="M11 1H3a2 2 0 0 0-2 2v11h2V3h8V1zm3 3H7a2 2 0 0 0-2 2v9c0 1.1.9 2 2 2h7a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 11H7V6h7v9z"/></svg>`;
+    const iconSvg =
+      '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
     button.innerHTML = `${iconSvg}<span>${copyLabel}</span>`;
     button.setAttribute("aria-label", copyLabel);
     button.className =
-      "absolute end-2 top-2 inline-flex items-center gap-1 rounded border border-[#d6d9dc] bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-[#525960] transition hover:bg-[#f6f6f6] hover:text-[#232629]";
+      "absolute end-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-md border-0 bg-transparent px-2 py-1 text-[12px] font-medium text-[#6b7280] transition hover:bg-black/5 hover:text-[#111827]";
     const label = button.querySelector("span")!;
     button.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(pre.innerText);
         label.textContent = copiedLabel;
+        button.setAttribute("aria-label", copiedLabel);
         setTimeout(() => {
           label.textContent = copyLabel;
+          button.setAttribute("aria-label", copyLabel);
         }, 1600);
       } catch {
         const selection = window.getSelection();
@@ -58,7 +60,7 @@ function enhance(container: HTMLElement | null, copyLabel: string, copiedLabel: 
   }
 }
 
-/** Wraps rendered rich HTML and adds a scroll-capped code block style + copy button to every <pre>. */
+/** Wraps rendered rich HTML and adds ChatGPT-style code blocks with a Copy control on every <pre>. */
 export function CodeCopyEnhancer({ children }: { children: ReactNode }) {
   const t = useTranslations("codeBlock");
   const root = useRef<HTMLDivElement>(null);

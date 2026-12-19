@@ -49,7 +49,7 @@ export default async function QuestionDetailPage({ params }: Props) {
           { name: question.title, url: localeUrl(locale, `/questions/${id}`) },
         ])}
       />
-      <article className="relative mx-auto max-w-[820px] px-4 pb-12 sm:px-6">
+      <article className="relative mx-auto max-w-[860px] px-4 pb-12 sm:px-6">
         <Link href="/questions" className="text-[14px] font-semibold text-link hover:underline">
           ← {t("backToList")}
         </Link>
@@ -69,16 +69,16 @@ export default async function QuestionDetailPage({ params }: Props) {
             {t("answers", { count: question.answerCount })}
           </p>
         </header>
-        <div className="mt-6 flex gap-4">
+        <div className="mt-6 flex gap-4 sm:gap-5">
           <QuestionVoteRail questionId={question.id} initialVotes={question.votes} />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 rounded-sm border border-rule bg-white px-4 py-5 sm:px-6 sm:py-6">
             <CodeCopyEnhancer>
-              <SiteRichContent html={sanitizeRichText(question.bodyHtml).html} />
+              <SiteRichContent html={sanitizeRichText(question.bodyHtml).html} fontSize={19} />
             </CodeCopyEnhancer>
           </div>
         </div>
 
-        <PostComments slug={`question-${question.id}`} postId={question.id} heading={t("answersHeading")} />
+        <PostComments slug={`question-${question.id}`} postId={question.id} heading={t("answersHeading")} variant="answers" />
       </article>
     </PageShell>
   );

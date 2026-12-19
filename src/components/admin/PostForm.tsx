@@ -7,6 +7,12 @@ import { useState, type FormEvent } from "react";
 import { Link } from "@/i18n/navigation";
 import type { CategoryOption, PostTranslation } from "@/lib/admin-posts";
 import { uploadAdminImage, uploadAdminVideo } from "@/lib/client-upload";
+import {
+  CONTENT_FONT_SIZE_OPTIONS,
+  DEFAULT_CONTENT_FONT_SIZE,
+  clampContentFontSize,
+  type ContentFontSize,
+} from "@/lib/content-font-size";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { Panel } from "@/components/ui/SectionTitle";
 
@@ -26,6 +32,7 @@ export type PostFormValues = {
   tags: string[];
   seoTitle: string;
   seoDescription: string;
+  contentFontSize?: number;
   translations?: Record<string, PostTranslation>;
 };
 
@@ -69,6 +76,9 @@ export function PostForm({ mode, initial, categories }: { mode: "create" | "edit
   const [tags, setTags] = useState((initial?.tags ?? []).join(", "));
   const [seoTitle, setSeoTitle] = useState(initial?.seoTitle ?? "");
   const [seoDescription, setSeoDescription] = useState(initial?.seoDescription ?? "");
+  const [contentFontSize, setContentFontSize] = useState<ContentFontSize>(() =>
+    clampContentFontSize(initial?.contentFontSize ?? DEFAULT_CONTENT_FONT_SIZE),
+  );
   const [coverUploading, setCoverUploading] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -124,6 +134,7 @@ export function PostForm({ mode, initial, categories }: { mode: "create" | "edit
       tags,
       seoTitle,
       seoDescription,
+      contentFontSize,
       translations,
     };
 
@@ -223,6 +234,24 @@ export function PostForm({ mode, initial, categories }: { mode: "create" | "edit
               {t("excerpt")}
             </label>
             <textarea id="post-excerpt" value={excerpt} onChange={(event) => setExcerpt(event.target.value)} rows={3} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="post-font-size" className={labelClass}>
+              {t("contentFontSize")}
+            </label>
+            <select
+              id="post-font-size"
+              value={contentFontSize}
+              onChange={(event) => setContentFontSize(clampContentFontSize(event.target.value))}
+              className={`${inputClass} sm:max-w-[220px]`}
+            >
+              {CONTENT_FONT_SIZE_OPTIONS.map((size) => (
+                <option key={size} value={size}>
+                  {size === DEFAULT_CONTENT_FONT_SIZE ? t("contentFontSizeDefault", { size }) : t("contentFontSizeOption", { size })}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-[12px] text-muted">{t("contentFontSizeHint")}</p>
           </div>
           <div>
             <label htmlFor="post-authors" className={labelClass}>

@@ -193,11 +193,12 @@ export default async function PostPage({ params }: Props) {
 
             <div {...textProps}>
               <CodeCopyEnhancer>
-              <PostBody
-                excerpt={post.excerpt}
-                sections={body}
-                labels={{ abstract: t("abstract"), introduction: t("introduction"), fullText: t("fullText"), embed: t("embed") }}
-              />
+                <PostBody
+                  excerpt={post.excerpt}
+                  sections={body}
+                  fontSize={post.contentFontSize}
+                  labels={{ abstract: t("abstract"), introduction: t("introduction"), fullText: t("fullText"), embed: t("embed") }}
+                />
               </CodeCopyEnhancer>
             </div>
 

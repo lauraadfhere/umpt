@@ -44,11 +44,13 @@ function InlineReplyForm({
   canReply,
   onSubmit,
   t,
+  answersMode,
 }: {
   parentId: string;
   canReply: boolean;
   onSubmit: (parentId: string, message: string) => Promise<boolean>;
   t: ReturnType<typeof useTranslations>;
+  answersMode?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -56,49 +58,51 @@ function InlineReplyForm({
 
   if (!canReply) return null;
 
-  if (!open) {
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="text-[13px] font-semibold text-link hover:underline">
-        {t("reply")}
-      </button>
-    );
-  }
-
   return (
-    <div className="mt-3 w-full border-t border-rule pt-3">
-      <RichTextEditor
-        id={`comment-reply-${parentId}`}
-        placeholder={t("replyPlaceholder")}
-        value={message}
-        onChange={setMessage}
-        size="compact"
-        uploadImage={uploadPublicImage}
-      />
-      <div className="mt-3 flex flex-wrap gap-3">
-        <button
-          type="button"
-          disabled={busy || !messageText(message)}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              const submitted = await onSubmit(parentId, message);
-              if (submitted) {
-                setMessage("");
-                setOpen(false);
-              }
-            } finally {
-              setBusy(false);
-            }
-          }}
-          className="min-h-11 touch-manipulation bg-link px-4 py-2 text-[14px] font-semibold text-white hover:bg-link-hover disabled:opacity-60"
-        >
-          {busy ? t("sending") : t("replySubmit")}
+    <>
+      {!open ? (
+        <button type="button" onClick={() => setOpen(true)} className="text-[13px] font-semibold text-link hover:underline">
+          {t("reply")}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="text-[13px] text-muted hover:underline">
-          {t("cancelReply")}
-        </button>
-      </div>
-    </div>
+      ) : null}
+      {open ? (
+        <div className={`mt-3 w-full basis-full border-t border-rule pt-3 ${answersMode ? "sm:pt-4" : ""}`}>
+          <p className="mb-2 text-[13px] font-semibold text-text">{answersMode ? t("replyWithEditor") : t("reply")}</p>
+          <RichTextEditor
+            id={`comment-reply-${parentId}`}
+            placeholder={t("replyPlaceholder")}
+            value={message}
+            onChange={setMessage}
+            size="compact"
+            uploadImage={uploadPublicImage}
+          />
+          <div className="mt-3 flex flex-wrap gap-3">
+            <button
+              type="button"
+              disabled={busy || !messageText(message)}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  const submitted = await onSubmit(parentId, message);
+                  if (submitted) {
+                    setMessage("");
+                    setOpen(false);
+                  }
+                } finally {
+                  setBusy(false);
+                }
+              }}
+              className="min-h-11 touch-manipulation bg-link px-4 py-2 text-[14px] font-semibold text-white hover:bg-link-hover disabled:opacity-60"
+            >
+              {busy ? t("sending") : t("replySubmit")}
+            </button>
+            <button type="button" onClick={() => setOpen(false)} className="text-[13px] text-muted hover:underline">
+              {t("cancelReply")}
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </>
   );
 }
 
@@ -114,6 +118,7 @@ function CommentReplyBlock({
   t,
   locale,
   descendants,
+  answersMode,
 }: {
   comment: Comment;
   depth: number;
@@ -126,18 +131,23 @@ function CommentReplyBlock({
   t: ReturnType<typeof useTranslations>;
   locale: string;
   descendants: (id: string) => Comment[];
+  answersMode?: boolean;
 }) {
   const voted = hydrated && votedIds.has(comment.id);
   const nested = descendants(comment.id);
   const isNested = depth > 0;
+  const showReply = canReply && depth < 4;
 
   return (
-    <div className={isNested ? "mt-3 border-s-4 border-accent bg-panel px-3 py-3 sm:px-4" : ""} style={isNested ? { marginInlineStart: `${Math.min(depth, 4) * 0.75}rem` } : undefined}>
+    <div
+      className={isNested ? `mt-3 border-s-4 border-accent ${answersMode ? "bg-[#fafafa]" : "bg-panel"} px-3 py-3 sm:px-4` : ""}
+      style={isNested ? { marginInlineStart: `${Math.min(depth, 4) * 0.75}rem` } : undefined}
+    >
       <div className="flex gap-3">
-        <AuthorAvatar name={comment.name} src={avatarFor(comment)} className={isNested ? "size-8" : "size-10"} useDefault />
+        <AuthorAvatar name={comment.name} src={avatarFor(comment)} className={isNested ? "size-8" : answersMode ? "size-11" : "size-10"} useDefault />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <p className="text-[14px] font-semibold text-text sm:text-[14px]">
+            <p className={`font-semibold text-text ${answersMode ? "text-[15px]" : "text-[14px]"}`}>
               {comment.readerProfileSlug ? (
                 <Link href={`/user/${comment.readerProfileSlug}`} className="text-link hover:underline">
                   {comment.name}
@@ -148,6 +158,8 @@ function CommentReplyBlock({
             </p>
             {isNested ? (
               <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">{t("replyBadge")}</span>
+            ) : answersMode ? (
+              <span className="text-[11px] font-semibold tracking-wide text-edition uppercase">{t("answerBadge")}</span>
             ) : null}
             {comment.createdAt && (
               <time dateTime={comment.createdAt} className="text-[12px] text-muted">
@@ -157,33 +169,37 @@ function CommentReplyBlock({
           </div>
           <CommentMessageBody
             html={comment.message}
-            plainClassName="mt-2 break-words text-[18px] text-text sm:text-[15px]"
+            plainClassName={answersMode ? "mt-3 text-[19px]" : "mt-2 text-[18px] sm:text-[15px]"}
           />
-          {!isNested ? (
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px]">
-              <button
-                type="button"
-                disabled={voted}
-                onClick={() => void onVote(comment.id, "like")}
-                className="inline-flex min-h-11 min-w-11 touch-manipulation items-center justify-center gap-1.5 rounded-sm px-2 text-muted hover:text-link disabled:opacity-50"
-                aria-label={t("like")}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 fill-current"><path d="M3 17h18L12 6z" /></svg>
-                <span>{comment.likes}</span>
-              </button>
-              <button
-                type="button"
-                disabled={voted}
-                onClick={() => void onVote(comment.id, "dislike")}
-                className="inline-flex min-h-11 min-w-11 touch-manipulation items-center justify-center gap-1.5 rounded-sm px-2 text-muted hover:text-new disabled:opacity-50"
-                aria-label={t("dislike")}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 fill-current"><path d="M3 7h18l-9 11z" /></svg>
-                <span>{comment.dislikes}</span>
-              </button>
-              <InlineReplyForm parentId={comment.id} canReply={canReply} onSubmit={onSubmitReply} t={t} />
-            </div>
-          ) : null}
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px]">
+            {!isNested || answersMode ? (
+              <>
+                <button
+                  type="button"
+                  disabled={voted}
+                  onClick={() => void onVote(comment.id, "like")}
+                  className="inline-flex min-h-11 min-w-11 touch-manipulation items-center justify-center gap-1.5 rounded-sm px-2 text-muted hover:text-link disabled:opacity-50"
+                  aria-label={t("like")}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 fill-current"><path d="M3 17h18L12 6z" /></svg>
+                  <span>{comment.likes}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={voted}
+                  onClick={() => void onVote(comment.id, "dislike")}
+                  className="inline-flex min-h-11 min-w-11 touch-manipulation items-center justify-center gap-1.5 rounded-sm px-2 text-muted hover:text-new disabled:opacity-50"
+                  aria-label={t("dislike")}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 fill-current"><path d="M3 7h18l-9 11z" /></svg>
+                  <span>{comment.dislikes}</span>
+                </button>
+              </>
+            ) : null}
+            {showReply ? (
+              <InlineReplyForm parentId={comment.id} canReply={canReply} onSubmit={onSubmitReply} t={t} answersMode={answersMode} />
+            ) : null}
+          </div>
         </div>
       </div>
       {nested.map((child) => (
@@ -200,6 +216,7 @@ function CommentReplyBlock({
           t={t}
           locale={locale}
           descendants={descendants}
+          answersMode={answersMode}
         />
       ))}
     </div>
@@ -211,12 +228,16 @@ export function PostComments({
   postId,
   editorial,
   heading,
+  variant = "comments",
 }: {
   slug: string;
   postId: string;
   editorial?: { name: string; avatarUrl?: string };
   heading?: string;
+  /** Q&A pages use a richer answer layout with the same code-snippet Copy UI. */
+  variant?: "comments" | "answers";
 }) {
+  const answersMode = variant === "answers";
   const t = useTranslations("reading.comments");
   const tVerification = useTranslations("readerVerification");
   const tHumanCheck = useTranslations("humanCheck");
@@ -451,8 +472,9 @@ export function PostComments({
         </p>
       )}
 
-      <form onSubmit={submitComment} className="mt-6 border border-rule bg-panel px-5 py-5">
-        <p className="text-[15px] font-semibold text-text">{t("leave")}</p>
+      <form onSubmit={submitComment} className={`mt-6 border border-rule px-5 py-5 ${answersMode ? "bg-white" : "bg-panel"}`}>
+        <p className="text-[15px] font-semibold text-text">{answersMode ? t("leaveAnswer") : t("leave")}</p>
+        {answersMode ? <p className="mt-1 text-[13px] text-muted">{t("leaveAnswerHint")}</p> : null}
         {reader ? (
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
@@ -494,11 +516,11 @@ export function PostComments({
         <div className="mt-4">
           <RichTextEditor
             id="comment-message"
-            label={t("yourComment")}
-            placeholder={t("commentPlaceholder")}
+            label={answersMode ? t("yourAnswer") : t("yourComment")}
+            placeholder={answersMode ? t("answerPlaceholder") : t("commentPlaceholder")}
             value={message}
             onChange={setMessage}
-            size="compact"
+            size={answersMode ? "default" : "compact"}
             uploadImage={uploadPublicImage}
           />
         </div>
@@ -519,7 +541,7 @@ export function PostComments({
             disabled={submitting || !messageText(message) || !humanCheckToken || humanCheckAnswer.length !== 6}
             className="min-h-11 touch-manipulation bg-link px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-link-hover disabled:opacity-60"
           >
-            {submitting ? t("sending") : t("submit")}
+            {submitting ? t("sending") : answersMode ? t("submitAnswer") : t("submit")}
           </button>
         </div>
       </form>
@@ -549,25 +571,29 @@ export function PostComments({
 
       {roots.length > 0 && (
         <CodeCopyEnhancer>
-        <ul className="mt-8 space-y-4">
-          {roots.map((comment) => (
-            <li key={comment.id} className="border border-rule bg-white px-3 py-4 sm:px-4">
-              <CommentReplyBlock
-                comment={comment}
-                depth={0}
-                avatarFor={avatarFor}
-                votedIds={votedIds}
-                hydrated={hydrated}
-                onVote={vote}
-                onSubmitReply={(parentId, replyMessage) => postComment({ message: replyMessage, parentId })}
-                canReply={canReply}
-                t={t}
-                locale={locale}
-                descendants={descendants}
-              />
-            </li>
-          ))}
-        </ul>
+          <ul className={`mt-8 ${answersMode ? "space-y-5" : "space-y-4"}`}>
+            {roots.map((comment) => (
+              <li
+                key={comment.id}
+                className={`border border-rule bg-white ${answersMode ? "px-4 py-5 shadow-[0_1px_0_rgba(0,0,0,0.04)] sm:px-5" : "px-3 py-4 sm:px-4"}`}
+              >
+                <CommentReplyBlock
+                  comment={comment}
+                  depth={0}
+                  avatarFor={avatarFor}
+                  votedIds={votedIds}
+                  hydrated={hydrated}
+                  onVote={vote}
+                  onSubmitReply={(parentId, replyMessage) => postComment({ message: replyMessage, parentId })}
+                  canReply={canReply}
+                  t={t}
+                  locale={locale}
+                  descendants={descendants}
+                  answersMode={answersMode}
+                />
+              </li>
+            ))}
+          </ul>
         </CodeCopyEnhancer>
       )}
     </section>

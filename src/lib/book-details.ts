@@ -1,4 +1,11 @@
-import { fileUrl, textValue, type ParseRecord } from "@/lib/parse";
+import { ensureHttpsUrl, fileUrl, textValue, type ParseRecord } from "@/lib/parse";
+import {
+  legacyBuyUrlFromLinks,
+  legacyKoboUrlFromLinks,
+  parseStorefrontLinks,
+  storefrontLinksFromInput,
+  type StorefrontLink,
+} from "@/lib/storefront-links";
 
 /** Extended product metadata for the book detail page. */
 export type BookDetails = {
@@ -15,6 +22,8 @@ export type BookDetails = {
   sampleUrl: string;
   price: string;
   koboUrl?: string;
+  /** Multi-store purchase links (Amazon, Kobo, Lulu, Google Play, Apple Books). */
+  storefrontLinks: StorefrontLink[];
   /** "Look inside" gallery image URLs, in display order. */
   interiorImages: string[];
   /** Uploaded free-preview format: "" | "pdf" | "epub". */
@@ -39,6 +48,7 @@ export const EMPTY_BOOK_DETAILS: BookDetails = {
   publisher: "",
   sampleUrl: "",
   price: "",
+  storefrontLinks: [],
   interiorImages: [],
   sampleFormat: "",
   sampleFileUrl: "",
@@ -61,7 +71,10 @@ export type BookSeedExtended = {
 
 export function parseBookDetails(record: ParseRecord, excerptFallback: string): BookDetails {
   const description = textValue(record.description) || textValue(record.longDescription) || excerptFallback;
+  const buyUrl = textValue(record.buyUrl) || textValue(record.amazonUrl) || textValue(record.storeUrl);
   const koboUrl = textValue(record.koboUrl);
+  const storefrontLinks = parseStorefrontLinks(record.storefrontLinks, { buyUrl, amazonUrl: buyUrl, koboUrl });
+  const resolvedKobo = legacyKoboUrlFromLinks(storefrontLinks) || (isSafeKoboPurchaseUrl(koboUrl) ? koboUrl : "");
   return {
     isbn: textValue(record.isbn) || textValue(record.ISBN),
     description,
@@ -74,13 +87,14 @@ export function parseBookDetails(record: ParseRecord, excerptFallback: string): 
     publisher: textValue(record.publisher),
     sampleUrl: textValue(record.sampleUrl) || textValue(record.readSampleUrl),
     price: textValue(record.price) || textValue(record.displayPrice),
-    koboUrl: isSafeKoboPurchaseUrl(koboUrl) ? koboUrl : "",
+    koboUrl: resolvedKobo,
+    storefrontLinks,
     interiorImages: (Array.isArray(record.interiorImages) ? record.interiorImages : [])
-      .map((entry) => fileUrl(entry) || textValue(entry))
+      .map((entry) => fileUrl(entry) || ensureHttpsUrl(textValue(entry)))
       .filter(Boolean)
       .slice(0, MAX_INTERIOR_IMAGES),
     sampleFormat: textValue(record.sampleFormat) === "pdf" || textValue(record.sampleFormat) === "epub" ? textValue(record.sampleFormat) : "",
-    sampleFileUrl: textValue(record.sampleFileUrl),
+    sampleFileUrl: ensureHttpsUrl(textValue(record.sampleFileUrl)),
     sampleHtml: textValue(record.sampleHtml),
     sampleUnits: textValue(record.sampleUnits),
   };
@@ -100,6 +114,12 @@ export function detailsFromInput(raw: Record<string, unknown>, excerpt: string):
   const pick = (key: keyof BookDetails) => (typeof raw[key] === "string" ? raw[key].trim() : "");
   const rawDescription = pick("description");
   const descriptionEmpty = !rawDescription.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
+  const legacyBuy = typeof raw.buyUrl === "string" ? raw.buyUrl.trim() : typeof raw.amazonUrl === "string" ? raw.amazonUrl.trim() : "";
+  const legacyKobo = pick("koboUrl");
+  const storefrontLinks =
+    Array.isArray(raw.storefrontLinks) && raw.storefrontLinks.length
+      ? storefrontLinksFromInput(raw.storefrontLinks)
+      : parseStorefrontLinks(undefined, { buyUrl: legacyBuy, koboUrl: legacyKobo });
   return {
     isbn: pick("isbn").slice(0, 32),
     description: (descriptionEmpty ? excerpt : rawDescription).slice(0, 12000),
@@ -112,18 +132,21 @@ export function detailsFromInput(raw: Record<string, unknown>, excerpt: string):
     publisher: pick("publisher").slice(0, 120),
     sampleUrl: pick("sampleUrl").slice(0, 500),
     price: pick("price").slice(0, 32),
-    koboUrl: pick("koboUrl").slice(0, 500),
+    koboUrl: legacyKoboUrlFromLinks(storefrontLinks) || legacyKobo.slice(0, 500),
+    storefrontLinks,
     interiorImages: Array.isArray(raw.interiorImages)
       ? [...new Set(raw.interiorImages.map((entry) => (typeof entry === "string" ? entry.trim() : "")).filter(Boolean))].slice(0, MAX_INTERIOR_IMAGES)
       : [],
     sampleFormat: pick("sampleFormat") === "pdf" || pick("sampleFormat") === "epub" ? pick("sampleFormat") : "",
-    sampleFileUrl: pick("sampleFileUrl").slice(0, 500),
+    sampleFileUrl: ensureHttpsUrl(pick("sampleFileUrl").slice(0, 500)),
     sampleHtml: pick("sampleHtml").slice(0, 80000),
     sampleUnits: pick("sampleUnits").slice(0, 12),
   };
 }
 
 export function detailsToParse(details: BookDetails) {
+  const buyUrl = legacyBuyUrlFromLinks(details.storefrontLinks);
+  const koboUrl = legacyKoboUrlFromLinks(details.storefrontLinks) || details.koboUrl || "";
   return {
     isbn: details.isbn || undefined,
     description: details.description || undefined,
@@ -137,7 +160,10 @@ export function detailsToParse(details: BookDetails) {
     publisher: details.publisher || undefined,
     sampleUrl: details.sampleUrl || undefined,
     price: details.price || undefined,
-    koboUrl: details.koboUrl || undefined,
+    koboUrl: koboUrl || undefined,
+    storefrontLinks: details.storefrontLinks,
+    buyUrl: buyUrl || undefined,
+    amazonUrl: buyUrl || undefined,
     interiorImages: details.interiorImages,
     sampleFormat: details.sampleFormat || undefined,
     sampleFileUrl: details.sampleFileUrl || undefined,

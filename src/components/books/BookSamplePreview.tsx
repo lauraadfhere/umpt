@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { sanitizeRichText } from "@/lib/richtext";
 import { splitSamplePages } from "@/lib/book-sample-pages";
 import { bookReaderLabels } from "@/lib/reader-labels";
+import { primaryPurchaseUrl, type StorefrontLink } from "@/lib/storefront-links";
 import { BookReaderLauncher } from "@/components/books/BookReaderLauncher";
 
 type Props = {
@@ -14,6 +15,7 @@ type Props = {
   bookTitle: string;
   buyUrl?: string;
   koboUrl?: string;
+  storefrontLinks?: StorefrontLink[];
 };
 
 type ReaderLauncherProps = {
@@ -46,9 +48,9 @@ async function ReaderLauncherLink({ locale, slug, format, fileUrl, html, bookTit
 }
 
 /** Free preview block: readers see only the truncated sample, then a purchase call-to-action. */
-export async function BookSamplePreview({ locale, slug, format, fileUrl, html, units, bookTitle, buyUrl, koboUrl }: Props) {
+export async function BookSamplePreview({ locale, slug, format, fileUrl, html, units, bookTitle, buyUrl, koboUrl, storefrontLinks }: Props) {
   const t = await getTranslations("books.detail");
-  const purchaseUrl = buyUrl?.trim() || koboUrl?.trim() || "";
+  const purchaseUrl = primaryPurchaseUrl(storefrontLinks ?? [], buyUrl, koboUrl);
   const pageCount = Number(units) || 0;
 
   if (format === "pdf" && fileUrl) {
@@ -73,7 +75,11 @@ export async function BookSamplePreview({ locale, slug, format, fileUrl, html, u
           {pageCount ? t("previewPages", { count: pageCount }) : t("previewHint")}
         </p>
         <div className="mt-5 border border-rule bg-panel">
-          <iframe src={fileUrl} title={t("previewFrameTitle", { title: bookTitle })} className="h-[75vh] min-h-[480px] w-full bg-white" />
+          <iframe
+            src={fileUrl.startsWith("http://") ? `https://${fileUrl.slice("http://".length)}` : fileUrl}
+            title={t("previewFrameTitle", { title: bookTitle })}
+            className="h-[75vh] min-h-[480px] w-full bg-white"
+          />
         </div>
         <PurchaseCta purchaseUrl={purchaseUrl} />
       </section>

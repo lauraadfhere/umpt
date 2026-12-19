@@ -139,31 +139,62 @@ body {
   overflow: hidden;
 }
 
-/* Stack Overflow-style code presentation inside every .site-rich body
+/* Code presentation inside every .site-rich body
    (questions, pages, book descriptions, EPUB previews and the reader). */
 .site-rich code {
-  background: #e4e6e8;
+  background: #e8eaed;
   border-radius: 4px;
   padding: 1px 5px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   font-size: 0.88em;
-  color: #232629;
+  color: #1f2328;
 }
 
 .site-rich pre {
   margin-top: 1rem;
-  padding: 12px 14px;
+  padding: 40px 16px 16px;
+  background: #f6f8fa;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  color: #1f2328;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 13.5px;
+  line-height: 1.55;
+  overflow: auto;
+}
+
+.site-rich pre code {
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Same code treatment inside the rich text editors so the code button
+   gives immediate visual feedback while editing. */
+.rich-editor code {
+  background: #e4e6e8;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  color: #232629;
+}
+
+.rich-editor pre {
+  margin: 8px 0;
+  padding: 10px 14px;
   background: #f6f6f6;
   border: 1px solid #e3e6e8;
+  border-inline-start: 3px solid var(--color-link);
   border-radius: 4px;
   color: #232629;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 13px;
   line-height: 1.5;
-  overflow: auto;
+  white-space: pre-wrap;
 }
 
-.site-rich pre code {
+.rich-editor pre code {
   background: transparent;
   padding: 0;
   font-size: inherit;

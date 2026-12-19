@@ -4,6 +4,7 @@ import { fileUrl, isParseConfigured, query, textValue, type ParseRecord } from "
 import type { BookDetails } from "@/lib/book-details";
 import { parseBookDetails } from "@/lib/book-details";
 import { BUNDLED_BOOK_IMPORTS } from "@/lib/book-seed";
+import { parseStorefrontLinks } from "@/lib/storefront-links";
 
 export type Book = {
   id: string;
@@ -55,6 +56,10 @@ const sampleBooks: Book[] = BUNDLED_BOOK_IMPORTS.map((book, index) => ({
   publisher: book.publisher,
   sampleUrl: book.sampleUrl,
   price: book.price,
+  storefrontLinks:
+    book.storefrontLinks?.length > 0
+      ? book.storefrontLinks
+      : parseStorefrontLinks(undefined, { buyUrl: book.buyUrl, koboUrl: book.koboUrl }),
   interiorImages: book.interiorImages,
   sampleFormat: book.sampleFormat,
   sampleFileUrl: book.sampleFileUrl,

@@ -263,7 +263,12 @@ export function RichTextEditor({ id, label, placeholder, value, onChange, size =
       insertHtml(`<table><thead>${head}</thead><tbody>${body}</tbody></table><p></p>`);
     } else if (item.value) {
       editor.current?.focus();
-      document.execCommand(item.command, false, item.value);
+      const currentBlock = document.queryCommandValue("formatBlock").replace(/[<>]/g, "").toLowerCase();
+      if (item.command === "formatBlock" && item.value === currentBlock) {
+        document.execCommand("formatBlock", false, "p");
+      } else {
+        document.execCommand(item.command, false, item.value);
+      }
       sync();
     } else {
       editor.current?.focus();

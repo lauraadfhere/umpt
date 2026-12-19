@@ -71,7 +71,7 @@ export default async function BookDetailPage({ params }: Props) {
                 format={book.sampleFormat}
                 fileUrl={book.sampleFileUrl}
                 pages={splitSamplePages(book.sampleHtml)}
-                buyUrl={book.buyUrl || book.koboUrl || ""}
+                buyUrl={book.storefrontLinks?.[0]?.url || book.buyUrl || book.koboUrl || ""}
                 labels={bookReaderLabels(tDetail, book.title)}
                 triggerLabel={tDetail("readSample")}
               />
@@ -127,7 +127,13 @@ export default async function BookDetailPage({ params }: Props) {
             <BookMetadataBar book={book} />
           </div>
 
-          <BookPurchaseCard buyUrl={book.buyUrl} koboUrl={book.koboUrl ?? ""} price={book.price} format={book.format} />
+          <BookPurchaseCard
+            links={book.storefrontLinks}
+            buyUrl={book.buyUrl}
+            koboUrl={book.koboUrl ?? ""}
+            price={book.price}
+            format={book.format}
+          />
         </div>
 
         <BookInteriorGallery images={book.interiorImages} bookTitle={book.title} />
@@ -142,6 +148,7 @@ export default async function BookDetailPage({ params }: Props) {
           bookTitle={book.title}
           buyUrl={book.buyUrl}
           koboUrl={book.koboUrl}
+          storefrontLinks={book.storefrontLinks}
         />
 
         <section aria-labelledby="book-questions-heading" className="mt-10 border-t border-rule pt-8 sm:mt-12 sm:pt-10">

@@ -47,8 +47,13 @@ function ArrowButton({ direction, onClick, disabled, label }: { direction: "prev
   );
 }
 
+function httpsFileUrl(url: string) {
+  return url.startsWith("http://") ? `https://${url.slice("http://".length)}` : url;
+}
+
 export function BookReader({ locale, slug, title, format, fileUrl, pages, buyUrl, labels, onClose }: Props) {
-  const isPdf = format === "pdf" && Boolean(fileUrl);
+  const pdfUrl = fileUrl ? httpsFileUrl(fileUrl) : "";
+  const isPdf = format === "pdf" && Boolean(pdfUrl);
   // Kindle-style two-page spread: each "page" shows two sections side by side.
   const total = isPdf ? 1 : Math.max(1, Math.ceil(pages.length / 2));
   const [page, setPage] = useState(0);
@@ -85,7 +90,7 @@ export function BookReader({ locale, slug, title, format, fileUrl, pages, buyUrl
   const fontSizeClass = ["text-[15px] leading-7", "text-[17px] leading-8", "text-[19px] leading-9"][fontStep] ?? "text-[15px] leading-7";
 
   return (
-    <div className="flex min-h-screen flex-col text-white">
+    <div className={`flex flex-col text-white ${onClose ? "h-full min-h-0" : "min-h-screen"}`}>
       {/* Top bar */}
       <header className="flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-black px-3 sm:px-5">
         {onClose ? (
@@ -132,7 +137,7 @@ export function BookReader({ locale, slug, title, format, fileUrl, pages, buyUrl
       </header>
 
       {/* Reading surface */}
-      <main className="relative flex flex-1 items-stretch">
+      <main className="relative flex min-h-0 flex-1 flex-col items-stretch">
         {!isPdf && total > 0 ? (
           <>
             <div className="absolute inset-y-0 left-2 z-10 flex items-center sm:left-5">
@@ -168,7 +173,7 @@ export function BookReader({ locale, slug, title, format, fileUrl, pages, buyUrl
             </div>
           </>
         ) : isPdf ? (
-          <iframe src={fileUrl} title={labels.pdfFrame} className="h-full min-h-[70vh] w-full flex-1 bg-white" />
+          <iframe src={pdfUrl} title={labels.pdfFrame} className="min-h-[70vh] w-full flex-1 border-0 bg-white" />
         ) : (
           <div className="flex flex-1 items-center justify-center px-6">
             <p className="text-[15px] text-white/70">{labels.noPreview}</p>

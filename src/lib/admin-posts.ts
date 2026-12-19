@@ -1,5 +1,6 @@
 // Server-only admin post writes against the shared Article / BlogPost / Note classes.
 import { config, query, textValue, writeHeaders, type ParseRecord } from "@/lib/parse";
+import { clampContentFontSize, DEFAULT_CONTENT_FONT_SIZE, type ContentFontSize } from "@/lib/content-font-size";
 import { DEFAULT_POST_LOCALE, type Post, type PostSummary } from "@/lib/posts";
 import { sanitizeRichText } from "@/lib/richtext";
 import { routing } from "@/i18n/routing";
@@ -35,6 +36,7 @@ export type PostInput = {
   tags: string[];
   seoTitle: string;
   seoDescription: string;
+  contentFontSize: ContentFontSize;
   translations: Record<string, PostTranslation>;
 };
 
@@ -138,6 +140,7 @@ function toAdminPost(record: ParseRecord, className: string): AdminPost | null {
     className,
     seoTitle: textValue(record.seoTitle),
     seoDescription: textValue(record.seoDescription),
+    contentFontSize: clampContentFontSize(record.contentFontSize ?? DEFAULT_CONTENT_FONT_SIZE),
   };
 }
 
@@ -178,8 +181,9 @@ export async function getAdminPosts(): Promise<PostSummary[]> {
   }
   return [...unique.values()]
     .sort((a, b) => (b.updatedAt ?? b.publishedAt ?? "").localeCompare(a.updatedAt ?? a.publishedAt ?? ""))
-    .map(({ content, translations, className, locale, seoTitle, seoDescription, status, ...summary }) => {
+    .map(({ content, contentFontSize, translations, className, locale, seoTitle, seoDescription, status, ...summary }) => {
       void content;
+      void contentFontSize;
       void translations;
       void className;
       void locale;
@@ -256,6 +260,7 @@ async function postFields(input: PostInput) {
     tags: input.tags,
     seoTitle: input.seoTitle || null,
     seoDescription: input.seoDescription || null,
+    contentFontSize: input.contentFontSize,
   };
   if (input.locale) fields.locale = input.locale;
   if (input.publishedAt) fields.publishedAt = { __type: "Date", iso: input.publishedAt };
@@ -291,6 +296,7 @@ export function readPostInput(body: unknown, existingPublishedAt: string | null 
   const coverCaption = typeof raw.coverCaption === "string" ? raw.coverCaption.trim().slice(0, 200) : "";
   const seoTitle = typeof raw.seoTitle === "string" ? raw.seoTitle.trim().slice(0, 70) : "";
   const seoDescription = typeof raw.seoDescription === "string" ? raw.seoDescription.trim().slice(0, 180) : "";
+  const contentFontSize = clampContentFontSize(raw.contentFontSize ?? DEFAULT_CONTENT_FONT_SIZE);
   const tags = Array.isArray(raw.tags)
     ? [...new Set(raw.tags.map((tag) => String(tag).trim()).filter(Boolean))].slice(0, 20)
     : typeof raw.tags === "string"
@@ -335,6 +341,7 @@ export function readPostInput(body: unknown, existingPublishedAt: string | null 
       tags,
       seoTitle,
       seoDescription,
+      contentFontSize,
       translations,
     },
   };

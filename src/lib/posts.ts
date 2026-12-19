@@ -2,6 +2,7 @@
 // Never import from a Client Component.
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
+import { clampContentFontSize, DEFAULT_CONTENT_FONT_SIZE, type ContentFontSize } from "@/lib/content-font-size";
 import { fileUrl, query, textValue, type ParseRecord } from "@/lib/parse";
 import { looksLikeHtml, parseRichText, richTextToPlain } from "@/lib/richtext";
 
@@ -33,7 +34,11 @@ export type PostSummary = {
   languages: string[];
 };
 
-export type Post = PostSummary & { content: string };
+export type Post = PostSummary & {
+  content: string;
+  /** Body text size in px (16–22). Defaults to 19. */
+  contentFontSize: ContentFontSize;
+};
 
 type StoredPost = Post & { translations: Record<string, Translation> };
 
@@ -136,6 +141,7 @@ function toPost(record: ParseRecord): StoredPost | null {
     views: Math.max(0, Number(record.viewCount ?? record.views) || 0),
     language,
     languages: [...new Set([language, ...Object.keys(translations)])],
+    contentFontSize: clampContentFontSize(record.contentFontSize ?? DEFAULT_CONTENT_FONT_SIZE),
     translations,
   };
 }
@@ -157,8 +163,9 @@ function localize(stored: StoredPost, locale: string): Post {
 }
 
 function summarize(post: Post): PostSummary {
-  const { content, ...summary } = post;
+  const { content, contentFontSize, ...summary } = post;
   void content;
+  void contentFontSize;
   return summary;
 }
 

@@ -44,6 +44,7 @@ export default async function EditPostPage({ params }: Props) {
           tags: post.tags,
           seoTitle: post.seoTitle,
           seoDescription: post.seoDescription,
+          contentFontSize: post.contentFontSize,
           translations: post.translations,
         }}
       />

@@ -34,6 +34,7 @@ export const BUNDLED_BOOK_IMPORTS: BookSeed[] = [
     publisher: "UMPT Publishing",
     sampleUrl: "",
     price: "$3.70",
+    storefrontLinks: [{ platform: "amazon", url: "https://www.amazon.com/" }],
     interiorImages: [],
     sampleFormat: "",
     sampleFileUrl: "",

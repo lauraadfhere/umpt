@@ -58,7 +58,7 @@ export function BookReaderLauncher({ triggerLabel, variant = "button", ...reader
       </button>
       {open && typeof document !== "undefined"
         ? createPortal(
-            <div role="dialog" aria-modal="true" aria-label={reader.title} className="fixed inset-0 z-[80] bg-[#1a1a1a]">
+            <div role="dialog" aria-modal="true" aria-label={reader.title} className="fixed inset-0 z-[80] flex flex-col bg-[#1a1a1a]">
               <BookReader {...reader} onClose={close} />
             </div>,
             document.body,

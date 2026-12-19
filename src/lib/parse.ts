@@ -34,12 +34,19 @@ export function textValue(value: unknown): string {
   return "";
 }
 
+/** Upgrade http→https so Parse file URLs embed on HTTPS pages (mixed content blocks http iframes). */
+export function ensureHttpsUrl(url: string): string {
+  if (!url) return url;
+  return url.startsWith("http://") ? `https://${url.slice("http://".length)}` : url;
+}
+
 export function fileUrl(value: unknown): string {
-  if (typeof value === "string") return value;
-  if (value && typeof value === "object" && typeof (value as { url?: unknown }).url === "string") {
-    return (value as { url: string }).url;
+  let url = "";
+  if (typeof value === "string") url = value;
+  else if (value && typeof value === "object" && typeof (value as { url?: unknown }).url === "string") {
+    url = (value as { url: string }).url;
   }
-  return "";
+  return ensureHttpsUrl(url);
 }
 
 function parseQueryTimeoutMs() {
@@ -93,7 +100,7 @@ export async function uploadParseFileBody(
   });
   const parsed = (await response.json().catch(() => ({}))) as { url?: string; error?: string };
   if (!response.ok || !parsed.url) throw new Error(parsed.error || `Parse returned ${response.status}.`);
-  return parsed.url;
+  return ensureHttpsUrl(parsed.url);
 }
 
 export type BackendStatus = { configured: boolean; ok: boolean; message: string };

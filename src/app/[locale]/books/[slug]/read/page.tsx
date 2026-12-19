@@ -32,7 +32,7 @@ export default async function BookReadPage({ params }: Props) {
         format={book.sampleFormat}
         fileUrl={book.sampleFileUrl}
         pages={pages}
-        buyUrl={book.buyUrl || book.koboUrl || ""}
+        buyUrl={book.storefrontLinks?.[0]?.url || book.buyUrl || book.koboUrl || ""}
         labels={bookReaderLabels(t, book.title)}
       />
     </div>

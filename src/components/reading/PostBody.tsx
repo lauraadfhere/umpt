@@ -93,7 +93,12 @@ function renderNode(node: RichNode, key: number, context: Context): React.ReactN
       );
     case "pre":
       return (
-        <pre key={key} dir="ltr" style={node.style} className="mt-3 overflow-x-auto rounded border border-[#e3e6e8] bg-[#f6f6f6] p-3 text-start font-mono text-[13px] leading-[1.5] text-[#232629]">
+        <pre
+          key={key}
+          dir="ltr"
+          style={node.style}
+          className="mt-4 overflow-x-auto rounded-lg border border-[#e5e7eb] bg-[#f6f8fa] px-4 pb-4 pt-10 text-start font-mono text-[13.5px] leading-[1.55] text-[#1f2328]"
+        >
           {renderNodes(node.children, { ...context, inPre: true })}
         </pre>
       );
@@ -176,13 +181,16 @@ type Props = {
   excerpt: string;
   sections: BodySection[];
   labels: { abstract: string; introduction: string; fullText: string; embed: string };
+  /** Body font size in px (16–22). Defaults to 19. */
+  fontSize?: number;
 };
 
-export function PostBody({ excerpt, sections, labels }: Props) {
+export function PostBody({ excerpt, sections, labels, fontSize = 19 }: Props) {
   const context: Context = { embedLabel: labels.embed };
+  const size = Math.min(22, Math.max(16, Math.round(fontSize)));
 
   return (
-    <div className="w-full leading-[1.62] break-words text-text">
+    <div className="w-full break-words text-text" style={{ fontSize: `${size}px`, lineHeight: 1.7 }}>
       {excerpt && (
         <Section id={ABSTRACT_ID} title={labels.abstract}>
           <p className="mt-2.5">{excerpt}</p>
