@@ -31,6 +31,9 @@ const emptyDraft: SettingsDraft = {
   s3Prefix: "umpt-backups",
   s3AccessKeyId: "",
   s3SecretAccessKey: "",
+  scheduleEnabled: false,
+  scheduleFrequency: "daily",
+  lastAutoBackupAt: "",
   clearDriveCredentials: false,
   clearS3Credentials: false,
 };
@@ -143,6 +146,24 @@ export function BackupSettingsForm({ initial }: { initial: BackupPublicSettings 
     }
   }
 
+  async function runAutoNow() {
+    setBusy(true);
+    setError("");
+    setStatus(t("working"));
+    try {
+      const response = await fetch("/api/admin/backups/auto", { method: "POST" });
+      const result = (await response.json().catch(() => ({}))) as BackupListItem & { error?: string; skipped?: string };
+      if (!response.ok) throw new Error(result.error || result.skipped || t("createError"));
+      setStatus(t("autoDone"));
+      setSettings((current) => ({ ...current, lastAutoBackupAt: result.createdAt ?? current.lastAutoBackupAt }));
+      await loadBackups();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : t("createError"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function restore(source: { provider: "drive" | "s3"; id: string }) {
     if (!window.confirm(t("confirmRestore"))) return;
     setBusy(true);
@@ -246,6 +267,45 @@ export function BackupSettingsForm({ initial }: { initial: BackupPublicSettings 
             {t("clearS3")}
           </label>
         </Panel>
+        <Panel title={t("scheduleTitle")}>
+          <p className="mb-4 text-[13px] text-muted">{t("scheduleHint")}</p>
+          <label className="flex items-center gap-2 text-[14px] font-semibold text-text">
+            <input
+              type="checkbox"
+              checked={settings.scheduleEnabled}
+              disabled={!settings.s3Configured && !settings.driveConnected}
+              onChange={(event) => update("scheduleEnabled", event.target.checked)}
+            />
+            {t("scheduleEnable")}
+          </label>
+          {!settings.s3Configured && !settings.driveConnected ? (
+            <p className="mt-2 text-[12px] text-muted">{t("scheduleNeedsDestination")}</p>
+          ) : null}
+          <div className="mt-4 max-w-xs">
+            <label htmlFor="backup-scheduleFrequency" className={labelClass}>{t("scheduleFrequency")}</label>
+            <select
+              id="backup-scheduleFrequency"
+              value={settings.scheduleFrequency}
+              onChange={(event) => update("scheduleFrequency", event.target.value)}
+              className={inputClass}
+            >
+              <option value="daily">{t("daily")}</option>
+              <option value="weekly">{t("weekly")}</option>
+            </select>
+          </div>
+          <p className="mt-4 text-[13px] text-muted">
+            {t("scheduleLast")}: <span className="font-semibold text-text">{settings.lastAutoBackupAt ? new Date(settings.lastAutoBackupAt).toLocaleString() : t("never")}</span>
+          </p>
+          <button
+            type="button"
+            disabled={busy || saving || !settings.encryptionConfigured || (!settings.s3Configured && !settings.driveConnected)}
+            onClick={() => void runAutoNow()}
+            className="mt-4 border border-rule px-4 py-2 text-[13px] font-semibold text-text hover:bg-panel disabled:opacity-50"
+          >
+            {t("runAutoNow")}
+          </button>
+        </Panel>
+
         <button type="submit" disabled={saving || busy} className="bg-link px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-link-hover disabled:opacity-60">
           {saving ? t("saving") : t("save")}
         </button>

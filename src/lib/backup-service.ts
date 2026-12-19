@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { config, writeHeaders, type ParseRecord } from "@/lib/parse";
 import { fetchWithTimeout } from "@/lib/cf-timeout";
 import { decryptBackup, encryptBackup, MAX_BACKUP_ARCHIVE_BYTES } from "@/lib/backup-crypto";
-import { resolvedBackupCredentials } from "@/lib/backup-config";
+import { resolvedBackupCredentials, saveBackupSchedule } from "@/lib/backup-config";
 import type { BackupListItem, BackupCredentials } from "@/lib/backup-types";
 
 const INTERNAL_CLASSES = new Set(["SiteBackupSettings", "UMPTBackupRestoreMap"]);
@@ -557,4 +557,20 @@ export async function loadCloudBackup(provider: "drive" | "s3", id: string) {
   const bytes = Buffer.from(await response.Body.transformToByteArray());
   if (bytes.byteLength > MAX_BACKUP_ARCHIVE_BYTES) throw new Error("The S3 backup exceeds the 250 MB limit.");
   return bytes;
+}
+
+function autoBackupProvider(credentials: BackupCredentials): "drive" | "s3" | null {
+  if (credentials.s3Endpoint && credentials.s3Bucket && credentials.s3AccessKeyId && credentials.s3SecretAccessKey) return "s3";
+  if (credentials.driveClientId && credentials.driveClientSecret && credentials.driveRefreshToken) return "drive";
+  return null;
+}
+
+export async function runScheduledBackup() {
+  const credentials = await resolvedBackupCredentials();
+  const provider = autoBackupProvider(credentials);
+  if (!provider) throw new Error("Configure a cloud backup destination (S3/R2 or Google Drive) before running automatic backups.");
+  const { archive, backupId, createdAt } = await createBackupArchive();
+  const item = await uploadBackup(provider, archive, backupId, createdAt);
+  await saveBackupSchedule({ lastAutoBackupAt: createdAt });
+  return item;
 }

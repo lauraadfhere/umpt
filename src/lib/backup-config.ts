@@ -1,7 +1,7 @@
 // Server-only: provider credentials are encrypted before they are stored in Parse.
 import { config, writeHeaders, type ParseRecord } from "@/lib/parse";
 import { openBackupSettings, isBackupEncryptionConfigured, sealBackupSettings } from "@/lib/backup-crypto";
-import { EMPTY_BACKUP_CREDENTIALS, type BackupCredentials, type BackupPublicSettings } from "@/lib/backup-types";
+import { DEFAULT_BACKUP_SCHEDULE, EMPTY_BACKUP_CREDENTIALS, type BackupCredentials, type BackupPublicSettings, type BackupSchedule } from "@/lib/backup-types";
 import { fetchWithTimeout } from "@/lib/cf-timeout";
 import { isIP } from "node:net";
 
@@ -44,6 +44,51 @@ export async function getBackupCredentials(): Promise<BackupCredentials> {
   return record ? storedCredentials(record) : { ...EMPTY_BACKUP_CREDENTIALS };
 }
 
+export function recordSchedule(record: ParseRecord | null): BackupSchedule {
+  if (!record) return { ...DEFAULT_BACKUP_SCHEDULE };
+  return {
+    enabled: record.scheduleEnabled === true,
+    frequency: record.scheduleFrequency === "weekly" ? "weekly" : "daily",
+    lastAutoBackupAt: typeof record.lastAutoBackupAt === "string" ? record.lastAutoBackupAt : "",
+  };
+}
+
+export async function getBackupSchedule(): Promise<BackupSchedule> {
+  return recordSchedule(await findRecord());
+}
+
+// Schedule fields are not secrets: they live as plain fields on the settings record.
+export async function saveBackupSchedule(input: { scheduleEnabled?: unknown; scheduleFrequency?: unknown; lastAutoBackupAt?: unknown }) {
+  const fields: Record<string, unknown> = {};
+  if (input.scheduleEnabled !== undefined) fields.scheduleEnabled = input.scheduleEnabled === true;
+  if (input.scheduleFrequency !== undefined) {
+    if (input.scheduleFrequency !== "daily" && input.scheduleFrequency !== "weekly") throw new Error("Backup frequency must be daily or weekly.");
+    fields.scheduleFrequency = input.scheduleFrequency;
+  }
+  if (input.lastAutoBackupAt !== undefined) {
+    if (typeof input.lastAutoBackupAt !== "string" || (input.lastAutoBackupAt && Number.isNaN(Date.parse(input.lastAutoBackupAt)))) {
+      throw new Error("Last automatic backup time must be an ISO date.");
+    }
+    fields.lastAutoBackupAt = input.lastAutoBackupAt;
+  }
+  if (!Object.keys(fields).length) return;
+
+  const existing = await findRecord();
+  const { url } = config();
+  const body = existing
+    ? fields
+    : { key: SETTINGS_KEY, encryptedSettings: sealBackupSettings(JSON.stringify(await getBackupCredentials())), ...fields };
+  const response = await fetch(existing ? `${url}/classes/${SETTINGS_CLASS}/${existing.objectId}` : `${url}/classes/${SETTINGS_CLASS}`, {
+    method: existing ? "PUT" : "POST",
+    headers: writeHeaders(),
+    body: JSON.stringify(body),
+    cache: "no-store",
+    signal: AbortSignal.timeout(15_000),
+  });
+  const payload = await response.json().catch(() => ({})) as { error?: string };
+  if (!response.ok) throw new Error(payload.error || `Parse returned ${response.status}.`);
+}
+
 function envR2Credentials(): Partial<BackupCredentials> | null {
   const accountId = (process.env.R2_ACCOUNT_ID ?? "").trim();
   const endpoint = (process.env.R2_ENDPOINT ?? "").trim() || (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : "");
@@ -69,7 +114,7 @@ export async function resolvedBackupCredentials(): Promise<BackupCredentials> {
   return env ? { ...stored, ...env } : stored;
 }
 
-export function publicBackupSettings(credentials: BackupCredentials): BackupPublicSettings {
+export function publicBackupSettings(credentials: BackupCredentials, schedule: BackupSchedule = { ...DEFAULT_BACKUP_SCHEDULE }): BackupPublicSettings {
   return {
     encryptionConfigured: isBackupEncryptionConfigured(),
     driveConnected: Boolean(credentials.driveClientId && credentials.driveClientSecret && credentials.driveRefreshToken),
@@ -80,11 +125,16 @@ export function publicBackupSettings(credentials: BackupCredentials): BackupPubl
     s3Bucket: credentials.s3Bucket,
     s3Region: credentials.s3Region,
     s3Prefix: credentials.s3Prefix,
+    scheduleEnabled: schedule.enabled,
+    scheduleFrequency: schedule.frequency,
+    lastAutoBackupAt: schedule.lastAutoBackupAt,
   };
 }
 
 export async function getPublicBackupSettings() {
-  return publicBackupSettings(await resolvedBackupCredentials());
+  const record = await findRecord();
+  const credentials = await resolvedBackupCredentials();
+  return publicBackupSettings(credentials, recordSchedule(record));
 }
 
 function text(value: unknown, fallback: string, field: string, maxLength: number) {
@@ -155,6 +205,13 @@ function validate(credentials: BackupCredentials): BackupCredentials {
   return { ...credentials, s3Endpoint: endpoint };
 }
 
+function scheduleFields(input: Record<string, unknown>) {
+  const fields: Record<string, unknown> = {};
+  if (input.scheduleEnabled !== undefined) fields.scheduleEnabled = input.scheduleEnabled === true;
+  if (input.scheduleFrequency === "daily" || input.scheduleFrequency === "weekly") fields.scheduleFrequency = input.scheduleFrequency;
+  return fields;
+}
+
 export async function saveBackupCredentials(input: Record<string, unknown>) {
   const current = await getBackupCredentials();
   const clearDrive = input.clearDriveCredentials === true;
@@ -179,13 +236,21 @@ export async function saveBackupCredentials(input: Record<string, unknown>) {
   const response = await fetch(endpoint, {
     method: existing ? "PUT" : "POST",
     headers: writeHeaders(),
-    body: JSON.stringify({ key: SETTINGS_KEY, encryptedSettings }),
+    body: JSON.stringify({ key: SETTINGS_KEY, encryptedSettings, ...scheduleFields(input) }),
     cache: "no-store",
     signal: AbortSignal.timeout(15_000),
   });
   const body = (await response.json().catch(() => ({}))) as { error?: string };
   if (!response.ok) throw new Error(body.error || `Parse returned ${response.status}.`);
-  return publicBackupSettings(next);
+  const saved = scheduleFields(input);
+  const schedule = {
+    enabled: typeof saved.scheduleEnabled === "boolean" ? saved.scheduleEnabled : recordSchedule(existing).enabled,
+    frequency: saved.scheduleFrequency === "weekly" || saved.scheduleFrequency === "daily" ? saved.scheduleFrequency : recordSchedule(existing).frequency,
+    lastAutoBackupAt: recordSchedule(existing).lastAutoBackupAt,
+  };
+  const env = envR2Credentials();
+  const resolved = next.s3Endpoint || next.s3Bucket || next.s3AccessKeyId || next.s3SecretAccessKey || !env ? next : { ...next, ...env };
+  return publicBackupSettings(resolved, schedule);
 }
 
 export function backupSettingsErrorMessage(error: unknown) {

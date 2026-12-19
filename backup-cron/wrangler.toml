@@ -1,0 +1,11 @@
+name = "umpt-backup-cron"
+main = "worker.js"
+compatibility_date = "2025-11-01"
+
+# Pings the app's scheduled-backup endpoint daily at 03:00 UTC.
+# The endpoint itself enforces the daily/weekly schedule setting.
+[triggers]
+crons = ["0 3 * * *"]
+
+[vars]
+BACKUP_URL = "https://buriet.co.uk/api/admin/backups/auto"

@@ -11,6 +11,14 @@ export type BackupCredentials = {
   s3Prefix: string;
 };
 
+export type BackupSchedule = {
+  enabled: boolean;
+  frequency: "daily" | "weekly";
+  lastAutoBackupAt: string;
+};
+
+export const DEFAULT_BACKUP_SCHEDULE: BackupSchedule = { enabled: false, frequency: "daily", lastAutoBackupAt: "" };
+
 export type BackupPublicSettings = {
   encryptionConfigured: boolean;
   driveConnected: boolean;
@@ -21,6 +29,9 @@ export type BackupPublicSettings = {
   s3Bucket: string;
   s3Region: string;
   s3Prefix: string;
+  scheduleEnabled: boolean;
+  scheduleFrequency: "daily" | "weekly";
+  lastAutoBackupAt: string;
 };
 
 export type BackupListItem = {
