@@ -42,7 +42,9 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  if (!verifyHumanCheck(input.humanCheckToken, input.humanCheckAnswer, "comment")) {
+  // A verified reader session already proves a human — only ask for the check once.
+  const session = await getReaderSession();
+  if (!session && !verifyHumanCheck(input.humanCheckToken, input.humanCheckAnswer, "comment")) {
     return Response.json({ error: "HUMAN_CHECK_INVALID" }, { status: 400 });
   }
 
@@ -53,7 +55,6 @@ export async function POST(request: Request) {
   if (parentId && !OBJECT_ID.test(parentId)) return Response.json({ error: "Invalid parent comment." }, { status: 400 });
   const rawMessage = typeof input.message === "string" ? input.message.trim() : "";
   const { html: message, text } = prepareCommentMessage(rawMessage);
-  const session = await getReaderSession();
   const emailInput = typeof input.email === "string" ? input.email.trim() : "";
   const email = session?.email ?? normaliseReaderEmail(emailInput);
   if (!email) {

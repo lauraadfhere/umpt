@@ -524,21 +524,23 @@ export function PostComments({
             uploadImage={uploadPublicImage}
           />
         </div>
-        <div className="mt-4">
-          <HumanCheck
-            key={humanCheckVersion}
-            scope="comment"
-            token={humanCheckToken}
-            answer={humanCheckAnswer}
-            onTokenChange={setHumanCheckToken}
-            onAnswerChange={setHumanCheckAnswer}
-          />
-        </div>
+        {!reader ? (
+          <div className="mt-4">
+            <HumanCheck
+              key={humanCheckVersion}
+              scope="comment"
+              token={humanCheckToken}
+              answer={humanCheckAnswer}
+              onTokenChange={setHumanCheckToken}
+              onAnswerChange={setHumanCheckAnswer}
+            />
+          </div>
+        ) : null}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-[12px] text-muted">{t("reviewed")}</p>
           <button
             type="submit"
-            disabled={submitting || !messageText(message) || !humanCheckToken || humanCheckAnswer.length !== 6}
+            disabled={submitting || !messageText(message) || (!reader && (!humanCheckToken || humanCheckAnswer.length !== 6))}
             className="min-h-11 touch-manipulation bg-link px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-link-hover disabled:opacity-60"
           >
             {submitting ? t("sending") : answersMode ? t("submitAnswer") : t("submit")}

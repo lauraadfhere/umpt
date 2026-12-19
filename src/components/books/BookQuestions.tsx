@@ -172,16 +172,18 @@ export function BookQuestions({ bookSlug }: { bookSlug: string }) {
             <label htmlFor={`book-question-body-${bookSlug}`} className="mb-1 block text-[12px] font-semibold text-text">{t("questionLabel")}</label>
             <textarea id={`book-question-body-${bookSlug}`} value={question} onChange={(event) => setQuestion(event.target.value)} rows={4} maxLength={2000} required className="w-full border border-rule bg-white px-3 py-2 text-[13px] outline-none focus:border-link" />
           </div>
-          <HumanCheck
-            key={humanCheckVersion}
-            scope="question"
-            token={humanCheckToken}
-            answer={humanCheckAnswer}
-            onTokenChange={setHumanCheckToken}
-            onAnswerChange={setHumanCheckAnswer}
-          />
+          {!reader ? (
+            <HumanCheck
+              key={humanCheckVersion}
+              scope="question"
+              token={humanCheckToken}
+              answer={humanCheckAnswer}
+              onTokenChange={setHumanCheckToken}
+              onAnswerChange={setHumanCheckAnswer}
+            />
+          ) : null}
           <p className="text-[12px] text-muted">{t("moderationNote")}</p>
-          <button type="submit" disabled={busy || !humanCheckToken || humanCheckAnswer.length !== 6} className="min-h-10 bg-link px-4 py-2 text-[13px] font-semibold text-white hover:bg-link-hover disabled:opacity-60">
+          <button type="submit" disabled={busy || (!reader && (!humanCheckToken || humanCheckAnswer.length !== 6))} className="min-h-10 bg-link px-4 py-2 text-[13px] font-semibold text-white hover:bg-link-hover disabled:opacity-60">
             {busy ? t("sending") : t("submit")}
           </button>
         </form>

@@ -142,24 +142,24 @@ body {
 /* Code presentation inside every .site-rich body
    (questions, pages, book descriptions, EPUB previews and the reader). */
 .site-rich code {
-  background: #e8eaed;
+  background: #e4e6e8;
   border-radius: 4px;
   padding: 1px 5px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", "Liberation Mono", Menlo, Monaco, Consolas, monospace;
   font-size: 0.88em;
-  color: #1f2328;
+  color: #2f3337;
 }
 
 .site-rich pre {
   margin-top: 1rem;
   padding: 40px 16px 16px;
-  background: #f6f8fa;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  color: #1f2328;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  font-size: 13.5px;
-  line-height: 1.55;
+  background: #f6f6f6;
+  border: 1px solid #e3e6e8;
+  border-radius: 4px;
+  color: #2f3337;
+  font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", "Liberation Mono", Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
   overflow: auto;
 }
 
@@ -167,6 +167,80 @@ body {
   background: transparent;
   padding: 0;
   font-size: inherit;
+}
+
+/* Stack Overflow light syntax theme (highlight.js token colors) — applied
+   wherever CodeCopyEnhancer highlights a code block. All languages share
+   the same #f6f6f6 background. */
+.hljs {
+  color: #2f3337;
+}
+.hljs-subst {
+  color: #2f3337;
+}
+.hljs-comment {
+  color: #656e77;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-meta .hljs-keyword,
+.hljs-doctag,
+.hljs-section {
+  color: #015692;
+}
+.hljs-attr {
+  color: #015692;
+}
+.hljs-attribute {
+  color: #803378;
+}
+.hljs-name,
+.hljs-type,
+.hljs-number,
+.hljs-selector-id,
+.hljs-quote,
+.hljs-template-tag {
+  color: #b75501;
+}
+.hljs-selector-class {
+  color: #015692;
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-symbol,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-link,
+.hljs-selector-attr {
+  color: #54790d;
+}
+.hljs-meta,
+.hljs-selector-pseudo {
+  color: #015692;
+}
+.hljs-built_in,
+.hljs-title,
+.hljs-literal {
+  color: #b75501;
+}
+.hljs-bullet,
+.hljs-code {
+  color: #535a60;
+}
+.hljs-meta .hljs-string {
+  color: #54790d;
+}
+.hljs-deletion {
+  color: #c02d2e;
+}
+.hljs-addition {
+  color: #2f6f44;
+}
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-strong {
+  font-weight: bold;
 }
 
 /* Same code treatment inside the rich text editors so the code button

@@ -163,14 +163,16 @@ export function AskQuestionForm({ onSubmitted }: { onSubmitted?: () => void }) {
           size="compact"
           uploadImage={uploadPublicImage}
         />
-        <HumanCheck
-          key={humanCheckVersion}
-          scope="question"
-          token={humanCheckToken}
-          answer={humanCheckAnswer}
-          onTokenChange={setHumanCheckToken}
-          onAnswerChange={setHumanCheckAnswer}
-        />
+        {!reader ? (
+          <HumanCheck
+            key={humanCheckVersion}
+            scope="question"
+            token={humanCheckToken}
+            answer={humanCheckAnswer}
+            onTokenChange={setHumanCheckToken}
+            onAnswerChange={setHumanCheckAnswer}
+          />
+        ) : null}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-[12px] text-muted">{t("reviewed")}</p>
           <div className="flex flex-wrap gap-3">
@@ -179,7 +181,7 @@ export function AskQuestionForm({ onSubmitted }: { onSubmitted?: () => void }) {
             </button>
             <button
               type="submit"
-              disabled={submitting || !title.trim() || !bodyText(body) || !humanCheckToken || humanCheckAnswer.length !== 6}
+              disabled={submitting || !title.trim() || !bodyText(body) || (!reader && (!humanCheckToken || humanCheckAnswer.length !== 6))}
               className="min-h-11 bg-link px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-link-hover disabled:opacity-60"
             >
               {submitting ? t("sending") : t("submit")}

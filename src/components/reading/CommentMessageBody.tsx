@@ -49,7 +49,7 @@ function renderNode(node: RichNode, index: number, context: Context): React.Reac
         <pre
           key={index}
           dir="ltr"
-          className="mt-4 overflow-x-auto rounded-lg border border-[#e5e7eb] bg-[#f6f8fa] px-4 pb-4 pt-10 text-start font-mono text-[13.5px] leading-[1.55] text-[#1f2328]"
+          className="mt-4 overflow-x-auto rounded border border-[#e3e6e8] bg-[#f6f6f6] px-4 pb-4 pt-10 text-start font-mono text-[13px] leading-normal text-[#2f3337]"
         >
           {renderNodes(element.children, { inPre: true })}
         </pre>
@@ -58,7 +58,7 @@ function renderNode(node: RichNode, index: number, context: Context): React.Reac
       return context.inPre ? (
         <code key={index}>{kids()}</code>
       ) : (
-        <code key={index} dir="ltr" className="rounded bg-[#e8eaed] px-1.5 py-0.5 font-mono text-[0.88em] text-[#1f2328]">
+        <code key={index} dir="ltr" className="rounded bg-[#e4e6e8] px-1.5 py-0.5 font-mono text-[0.88em] text-[#2f3337]">
           {kids()}
         </code>
       );

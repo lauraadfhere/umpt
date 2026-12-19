@@ -24,15 +24,15 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid request body." }, { status: 400 });
   }
 
+  // A verified reader session already proves a human — only ask for the check once.
+  const session = await getReaderSession();
   const { humanCheckToken, humanCheckAnswer } = body && typeof body === "object" ? (body as { humanCheckToken?: unknown; humanCheckAnswer?: unknown }) : {};
-  if (!verifyHumanCheck(humanCheckToken, humanCheckAnswer, "question")) {
+  if (!session && !verifyHumanCheck(humanCheckToken, humanCheckAnswer, "question")) {
     return Response.json({ error: "HUMAN_CHECK_INVALID" }, { status: 400 });
   }
 
   const parsed = readQuestionInput(body);
   if ("error" in parsed) return Response.json({ error: parsed.error }, { status: 400 });
-
-  const session = await getReaderSession();
   const input = body as { email?: unknown; locale?: unknown };
   const emailInput = typeof input.email === "string" ? input.email.trim() : "";
   const email = session?.email ?? normaliseReaderEmail(emailInput);
